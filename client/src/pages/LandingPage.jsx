@@ -73,16 +73,29 @@ export default function LandingPage() {
 
             {}
             <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
-              <Link to="/signup" className="w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full sm:w-auto"
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Get Started Free
-                </Button>
-              </Link>
+              {isAuthenticated ? (
+                <Link to="/dashboard" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full sm:w-auto"
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                  >
+                    Go to Dashboard
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/signup" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full sm:w-auto"
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                  >
+                    Get Started Free
+                  </Button>
+                </Link>
+              )}
               <a href="#features" className="w-full sm:w-auto">
                 <Button
                   variant="secondary"
@@ -92,18 +105,7 @@ export default function LandingPage() {
                   Explore Features
                 </Button>
               </a>
-              {isAuthenticated ? (
-                <Link to="/dashboard" className="w-full sm:w-auto">
-                  <Button
-                    variant="subtle"
-                    size="lg"
-                    className="w-full sm:w-auto text-emerald-300"
-                    rightIcon={<ArrowRight className="w-4 h-4" />}
-                  >
-                    Go to Workspace
-                  </Button>
-                </Link>
-              ) : (
+              {!isAuthenticated && (
                 <Button
                   variant="subtle"
                   size="lg"

@@ -126,15 +126,10 @@ export default function DashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Welcome back, {overviewData?.user?.fullName || user?.name || user?.fullName || 'Student'}
             </h1>
-            <Badge variant={isDemo ? 'amber' : 'emerald'} size="sm" dot>
-              {isDemo ? 'Demo Mode' : 'PostgreSQL Connected'}
-            </Badge>
+            {isDemo && (
+              <Badge variant="amber" size="sm" dot>Demo Mode</Badge>
+            )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            {isDemo
-              ? 'Guest preview mode active. Register a student account for permanent PostgreSQL persistence.'
-              : 'Persistent student account backed by Express and PostgreSQL.'}
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -240,83 +235,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Database Activity Stream</h2>
-            <span className="text-[11px] font-mono text-slate-500">PostgreSQL</span>
-          </div>
-
-          <Card className="p-4 bg-dark-900 border-slate-800 space-y-4">
-            {loading ? (
-              <div className="space-y-3 py-2">
-                <div className="h-12 bg-dark-950 rounded-lg animate-pulse" />
-                <div className="h-12 bg-dark-950 rounded-lg animate-pulse" />
-                <div className="h-12 bg-dark-950 rounded-lg animate-pulse" />
-              </div>
-            ) : activityData.length === 0 ? (
-              <div className="text-center py-8 space-y-2">
-                <Inbox className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-xs text-slate-400 font-medium">No practice activity logged yet.</p>
-                <p className="text-[11px] text-slate-500 max-w-[200px] mx-auto">
-                  Solve problems in the workspace to build your persistent event log.
-                </p>
-                <div className="pt-2">
-                  <Link to="/problems">
-                    <Button variant="subtle" size="sm">
-                      Start First Problem
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {activityData.map((act) => {
-                  const formatType = (t) => {
-                    if (t === 'user_registered') return 'Account Created';
-                    if (t === 'user_logged_in') return 'Signed In';
-                    if (t === 'user_profile_updated') return 'Profile Updated';
-                    return t.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-                  };
-
-                  const formattedDate = new Date(act.createdAt).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  });
-
-                  return (
-                    <div
-                      key={act.id}
-                      className="p-3 rounded-lg bg-dark-950 border border-slate-800/80 space-y-1 text-xs"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-emerald-400 font-mono text-[11px]">
-                          {formatType(act.eventType)}
-                        </span>
-                        <span className="text-[10px] text-slate-500">{formattedDate}</span>
-                      </div>
-                      {act.metadata && Object.keys(act.metadata).length > 0 && (
-                        <div className="text-[11px] text-slate-400 font-mono truncate">
-                          {JSON.stringify(act.metadata)}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="pt-2 border-t border-slate-800/80">
-              <Link to="/analytics">
-                <Button variant="ghost" size="sm" className="w-full text-xs">
-                  View Analytics Overview →
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </div>
       </div>
     </div>
   );

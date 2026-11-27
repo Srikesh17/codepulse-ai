@@ -24,7 +24,7 @@ import DemoNoticeBanner from '../ui/DemoNoticeBanner';
 export default function AppLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, logout, isDemo } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -109,12 +109,14 @@ export default function AppLayout() {
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-white truncate">
-                    {user?.name || 'Demo Student'}
+                    {user?.name || 'Student'}
                   </p>
-                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="truncate">{user?.role || 'Guest Mode'}</span>
-                  </div>
+                  {isDemo && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-amber-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      <span className="truncate">Guest Preview</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
