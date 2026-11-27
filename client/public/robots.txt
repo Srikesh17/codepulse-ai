@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /practice/
+Disallow: /analytics
+Disallow: /revision
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /admin/
+
+Sitemap: https://codepulse-ai.vercel.app/sitemap.xml

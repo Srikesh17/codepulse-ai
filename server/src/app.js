@@ -19,13 +19,26 @@ import adminExperimentRoutes from './routes/adminExperiment.routes.js';
 import goalRoutes from './routes/goal.routes.js';
 import recommendationRoutes from './routes/recommendation.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
+import { requestLogger } from './middleware/logger.middleware.js';
 
 export function createApp() {
   const app = express();
 
+  app.use(requestLogger);
+
   app.use(
     helmet({
-      contentSecurityPolicy: env.NODE_ENV === 'production',
+      contentSecurityPolicy: env.NODE_ENV === 'production' ? {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://cdn.jsdelivr.net'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'https:'],
+          connectSrc: ["'self'", 'https:', 'wss:', 'http://localhost:*'],
+          workerSrc: ["'self'", 'blob:'],
+        },
+      } : false,
       crossOriginEmbedderPolicy: false,
     })
   );
@@ -64,7 +77,7 @@ export function createApp() {
         'X-Requested-With',
         'X-CodePulse-Client',
       ],
-      exposedHeaders: ['Set-Cookie'],
+      exposedHeaders: ['Set-Cookie', 'X-Request-Id'],
     })
   );
 
@@ -83,6 +96,36 @@ export function createApp() {
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
       database: dbHealth,
+    });
+  });
+
+  app.get('/api/health/live', (req, res) => {
+    res.status(200).json({
+      status: 'live',
+      service: 'codepulse-ai-server',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/health/ready', async (req, res) => {
+    const dbHealth = await checkDatabaseHealth();
+    const isReady = dbHealth.status === 'connected' || dbHealth.status === 'unconfigured';
+
+    res.status(isReady ? 200 : 503).json({
+      status: isReady ? 'ready' : 'not_ready',
+      database: dbHealth,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/health/features', (req, res) => {
+    res.status(200).json({
+      aiTutor: Boolean(env.GEMINI_API_KEY),
+      codeExecution: true,
+      spacedRevision: true,
+      experimentation: Boolean(env.EXPERIMENTS_ENABLED),
+      localSandbox: true,
     });
   });
 

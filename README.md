@@ -1,321 +1,207 @@
 # CodePulse AI — Socratic Coding & Retention Coach
 
-> **"Stop Copying Solutions. Start Thinking Like an Engineer."**
+> **"Learn to Solve, Not Just to Submit."**
+> Build independent coding skills with progressive AI guidance, hands-on practice, and personalized spaced revision.
 
-CodePulse AI is a modern full-stack web platform designed to eliminate passive pattern memorization during technical interview preparation. Instead of dumping direct code solutions, CodePulse AI employs a structured Socratic methodology: asking diagnostic questions, probing algorithmic invariants, and guiding candidates to discover optimal solutions on their own for deep, durable recall.
+CodePulse AI is a data-driven full-stack educational platform designed to eliminate passive solution memorization during technical interview preparation. Instead of dumping direct code solutions, CodePulse AI employs a structured Socratic methodology: asking diagnostic questions, probing algorithmic invariants, and guiding candidates to discover optimal solutions on their own for deep, durable recall.
 
 ---
 
 ## 🚀 Live Demo & Deployment Target
 
-- **Frontend:** [Vercel](https://vercel.com)
-- **Backend:** [Render](https://render.com)
-- **Database:** [Supabase PostgreSQL](https://supabase.com)
-- **Current Milestone:** **Phase 6 of 7** — Learning Analytics, Event Telemetry, Spaced Revision, Retention Measurement, and Controlled A/B Experimentation.
+- **Frontend Platform:** [Vercel](https://vercel.com) (Deployed at `https://codepulse-ai.vercel.app`)
+- **Backend Platform:** [Render](https://render.com) (Web Service at `https://codepulse-ai-server.onrender.com`)
+- **Database:** [Supabase PostgreSQL](https://supabase.com) (Pooled connection mode with SSL)
+- **Status:** **Phase 7 of 7 Complete — Production Release**
 
 ---
 
-## ✨ Features Implemented
+## 🌟 Core System Capabilities
 
-### Phase 6: Learning Analytics, Spaced Revision & Controlled A/B Testing
-- **Centralized Event Telemetry & Learning Analytics:**
-  - Event telemetry table (`learning_events`) with idempotent keys and audit metadata.
-  - Active practice duration estimated via bounded 30-second editor heartbeats (`active_practice_heartbeats`).
-  - Core metrics: Unique Problems Solved, Submission Accuracy Rate, Independent Solve Rate (zero hints prior to acceptance), Hint Dependency, Practice Duration, Topic Performance, Streaks.
-  - Comprehensive Recharts analytics dashboard (`/analytics`) with daily practice trends, hint distribution, date filtering (`7d`, `30d`, `90d`, `all`).
-- **Spaced Revision Engine & Retention Center:**
-  - Multi-stage spaced repetition schedule (`revision_schedules`: Day 1, 3, 7, 14, 30).
-  - Automatic schedule creation on first verified `Accepted` problem solve.
-  - Independent vs assisted vs unsuccessful vs abandoned outcome tracking (`revision_attempts`).
-  - Dedicated Revision Center (`/revision`) with due, upcoming, and historical review tracking.
-- **Controlled A/B Experimentation:**
-  - Server-side persistent 50/50 random assignment comparing Socratic diagnostic questioning vs Direct-Concept instruction.
-  - Explicit voluntary consent flow and withdrawal support.
-  - Primary metric: Day 7 Independent Revision Success Rate.
-  - Statistical analysis engine with 95% Wilson confidence intervals, two-proportion comparisons, and data-sufficiency guardrails ($N \ge 30$).
-  - Admin Experiment Dashboard (`/admin/experiments`).
-- **Five Minor Enhancements:**
-  - **Daily Learning Goals:** Configurable problem, time, and revision targets with real-time completion tracking.
-  - **Topic Mastery Heatmap:** Transparent multi-factor performance scoring (40% independent solve, 30% completion, 30% accuracy).
-  - **Personalized Recommendations:** Rule-based recommendation engine prioritizing due reviews, recent failure topics, and next progression.
-  - **Weekly Learning Report:** 7-day retrospective comparing with prior week.
-  - **Analytics Export:** Student-level learning summary exports in JSON and sanitized CSV (with spreadsheet formula injection protection).
-- **Workspace UI Upgrades (LeetCode Environment):**
-  - Collapsible sidebar toggle (`PanelLeftClose` / `PanelLeftOpen`) next to logo for expanded coding area.
-  - 2-panel LeetCode workspace layout (Left: Description/Submissions, Right: Editor + Testcases/Results console).
-  - Multi-language dropdown toolbar (Python 3, C, C++, Java, JavaScript).
-  - Collapsible Gemini Socratic Coach drawer on top of code editor.
-  - Bottom console with `Testcase` (Case 1, 2, 3 + Custom) and `Test Result` tabs.
-  - Run button on bottom left, Submit button on bottom right.
-  - Local Python execution provider fallback ensuring reliable offline execution.
+### 1. Socratic AI Tutor & Educational Guardrails (Gemini API)
+- **Progressive Hinting:** 3-tier guidance system (Level 1: Guided Thinking, Level 2: Concept Direction, Level 3: Implementation Guidance) unlocked sequentially.
+- **Teaching Modes:** Socratic Guided (probing questions) and Direct Concept (data structure trade-offs).
+- **Zero Solution Dumps:** Structured JSON responses validated with Zod; prompt guardrails isolate untrusted student code and filter out hidden unit tests.
+- **Cost & Rate Controls:** 5 requests/min rate limit and 50 hints/day quota per student.
 
-### Phase 5: Sandboxed Code Execution & Automated Evaluation
-- **Judge0-Compatible Sandboxed Execution:**
-  - Python 3 code execution isolated outside Express runtime (`server/src/services/providers/judge0.provider.js`).
-  - Strict CPU (5.0s) and memory (128 MB) limits with time/memory profiling.
-  - Python test harness with base64 arg serialization, `TreeNode` parsing, and structured boundary markers.
-- **Automated Submission Evaluation:**
-  - Database schema (`database/migrations/010_code_execution_and_submissions.sql`) for test cases, execution jobs, submissions, and progress.
-  - 104 seeded test cases across 13 problems (minimum 3 public and 5 hidden per problem).
-  - Multiple output comparators: `exact`, `pair_sum`, `three_sum`, `unordered_array`, `float_tolerance`, `tree`.
-- **Information Leakage Prevention:**
-  - Hidden test inputs, expected outputs, and actual values are strictly withheld from client responses and tutor prompts.
-- **AI-Assisted Debugging:**
-  - Practice workspace "Ask AI Tutor to Explain this Error" button links execution results to the Socratic Gemini tutor.
-  - Socratic tutor receives execution verdict and failing public test context without leaking complete answers.
-- **Verified Student Progress & Completion Tracking:**
-  - `student_problem_progress` tracks `attempted` and `solved` status.
-  - `problems_solved` increments strictly upon first verified `Accepted` submission.
-  - Catalog UI reflects verified problem completion with checkmarks and status filters (All / Solved / Attempted / Not Attempted).
-- **Execution & Workspace UI:**
-  - Tabbed `ExecutionPanel` (Results, Submissions History, Custom Test Runner).
-  - Verdict badge with standard competitive programming color coding and status icons.
-  - Keyboard shortcuts: `Ctrl+Enter` (Run Public Tests), `Ctrl+Shift+Enter` (Submit Solution), `Ctrl+S` (Save Draft).
-- **Automated Verification:**
-  - 63 Vitest tests passing across Auth, Problems, Sessions, AI Tutor, and Code Execution.
-  - 21-case code execution evaluation dataset in `evaluation/code_execution_cases.json`.
+### 2. Isolated Code Execution Sandbox
+- **Resource Limits:** Strict CPU (2s), wall-clock (5s), and memory (128MB) limits per run.
+- **Automated Grading:** Solution evaluation against public and hidden unit test cases.
+- **Reliable Local Fallback:** When third-party execution providers are unconfigured, `localPython.provider.js` executes Python code safely in isolated subprocesses.
 
-### Phase 4: Gemini AI Tutor, Progressive Hinting & AI Guardrails
-- **Official Google Gen AI SDK Integration (`@google/genai`):**
-  - Backend AI service (`server/src/services/gemini.service.js` & `server/src/config/gemini.js`).
-  - Model configured via `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
-  - Strict server-side API key containment — never exposed to client bundles or browser storage.
-  - Request timeouts (30s), limited retry for transient network errors, token usage telemetry.
-- **Three Progressive Hint Levels:**
-  - **Level 1 (Guided Thinking):** Diagnostic questions, pattern invariant prompts, identifying redundant work without revealing data structures.
-  - **Level 2 (Concept Direction):** Algorithmic paradigms (hash maps, sliding window, prefix sums) and space-time trade-off explanations.
-  - **Level 3 (Implementation Guidance):** Loop structure, pointer boundary updates, base cases, and edge case conditions without full executable solutions.
-  - Backend-enforced progression tracked in `tutor_session_state`.
-- **Two Teaching Modes:**
-  - **Socratic Mode:** Questions probing mental models and invariant discovery.
-  - **Direct-Concept Mode:** Clear, direct explanations of principles while respecting the current unlocked hint level.
-- **Layered Educational Guardrails (`server/src/services/guardrail.service.js`):**
-  - **Layer 1 (Input Validation):** Zod request validation, message/code bounds, prompt injection heuristic screening.
-  - **Layer 2 (Prompt Boundaries):** Trusted instructions separated from untrusted student input and code via clear delimiters.
-  - **Layer 3 (Output Validation):** Regex and heuristic detection preventing full function leakage, prompt disclosure, fabricated execution claims, and script/HTML injection.
-  - **Curated Fallbacks:** Automatic substitution of safe curated guidance if Gemini output violates guardrails or if API keys are unconfigured.
-- **Database Persistence & Session Scoping:**
-  - `tutor_interactions` (`database/migrations/009_tutor_interactions.sql`) records prompt version, model, guardrail status, tokens, latency.
-  - `tutor_session_state` stores unlocked level and total hint counts.
-  - `GET /api/tutor/sessions/:sessionId/history` restores previous hint dialogue across page refreshes.
-  - Idempotency with `requestId` to prevent double-charging or duplicate statistics.
-  - Atomic transaction increments `student_statistics.hints_used` and logs `user_activity`.
-- **Rate Limiting & Cost Controls:**
-  - 5 requests/minute per authenticated user via Express rate-limiting.
-  - 50 requests/day per authenticated user queried from PostgreSQL.
-- **Clean Production UI:**
-  - Modular `TutorPanel`, `HintLevelIndicator`, `TeachingModeSelector`, `TutorMessage`, `TutorInput`, and `TutorLoading`.
-  - Zero development-phase announcements or future promises in customer-facing UI.
-  - All ordinary comments removed from project-owned source code.
-  - 39 Vitest tests passing across authentication, catalog, sessions, and AI guardrails.
-  - 22-case AI evaluation benchmark in `evaluation/tutor_cases.json`.
+### 3. Spaced Revision & Retention Engine
+- **Interval Repetition:** Automatically schedules practice sessions at Day 1, 3, 7, 14, and 30 intervals upon problem solve.
+- **Outcome Classification:** Classifies revision attempts into `independent`, `assisted`, `unsuccessful`, and `abandoned`.
+- **Revision Center (`/revision`):** Real-time queue for due cards, upcoming milestones, and retention statistics.
 
-### Phase 3: Coding Problem Catalog, Monaco Editor, and Practice Sessions
-- **PostgreSQL Problem Catalog (`problems` table):**
-  - Database schema (`database/migrations/005_problems.sql`) with difficulty checks, GIN indexing on topics array, and unique slug keys.
-  - 13 original coding problems across core algorithmic patterns seeded via `database/seed_problems.js`.
-  - Backend API: `GET /api/problems` (with search, difficulty, and topic filters) and `GET /api/problems/:slug`.
-- **Practice Sessions & Code Persistence:**
-  - `practice_sessions` table (`database/migrations/006_practice_sessions.sql`) tracking active, paused, and completed sessions.
-  - `code_drafts` table (`database/migrations/007_code_drafts.sql`) with monotonic versioning for concurrency control.
-  - `practice_attempts` table (`database/migrations/008_practice_attempts.sql`) storing manual snapshots as `not_evaluated`.
-- **Autosave Engine & Custom Hook (`useCodeDraft`):**
-  - 1.5-second debounced autosave on keystrokes.
-  - Keyboard shortcut `Ctrl+S` / `Cmd+S` immediate flush.
-  - Stale write detection: returns HTTP 409 Conflict when client version falls behind stored version.
-  - Reset to starter code with confirmation dialog.
-- **Frontend Integration:**
-  - Modernized `ProblemsPage.jsx` and `PracticePage.jsx` connected to real backend APIs with graceful fallback.
-  - Clear user messaging: Code execution clearly scheduled for Phase 5 sandbox; AI hints scheduled for Phase 4.
-  - Resolved Phase 2 bugs: prevented demo user overwrite of real authenticated sessions, and handled 401 unauthenticated transitions smoothly.
-- **Automated Verification:**
-  - Comprehensive 25-test suite across Phase 2 and Phase 3 passing in Vitest.
-  - Clean Vite production build with zero errors.
+### 4. Learning Analytics & Habit Telemetry
+- **Active Practice Duration:** Foreground heartbeats record focused coding time (120s inactivity cutoff).
+- **Independent Solve Rate:** Quantifies the percentage of problems solved without AI assistance.
+- **Topic Mastery Heatmap:** Transparent multi-factor mastery scoring across all DSA categories.
+- **Weekly Report & Export:** 7-day retrospective and sanitized CSV/JSON exports with spreadsheet formula injection protection.
 
-### Phase 2: Real Authentication & Student Profiles
-- **Registration & Login:** Express REST APIs backed by Supabase PostgreSQL, bcryptjs (12 salt rounds), and JWT in HttpOnly cookies.
-- **Session Hydration:** Persistent sessions via `GET /api/auth/me`.
-- **Student Dashboard:** Real metrics, activity logging, and profile management.
-- Automated test suite with 13 Vitest/Supertest tests passing.
+### 5. Controlled A/B Experimentation
+- **Empirical Study:** Persistent 50/50 server-side randomized assignment comparing Socratic Guided vs. Direct-Concept learning.
+- **Ethical Safeguards:** Explicit voluntary consent flow and withdrawal capabilities.
+- **Statistical Rigor:** 95% Wilson score confidence intervals and $N \ge 30$ sample size guardrails.
+
+### 6. LeetCode-Style Modern Coding Workspace
+- **2-Panel Layout:** Left panel for problem statement and submissions; right panel for Monaco Editor and test console.
+- **Sidebar Collapse:** Quick toggle adjacent to the CodePulse AI logo for expanded screen real estate.
+- **Multi-Language Selector:** Python 3 (active execution) + C, C++, Java, JavaScript options.
+- **Collapsible Socratic Drawer:** Floating Gemini coach drawer accessible directly above the editor.
+- **Execution Console:** Testcase tabs (Case 1, 2, 3 + Custom) with Run (bottom left) and Submit (bottom right).
 
 ---
 
-## 🛠️ Technology Stack
+## 🏗️ System Architecture
 
-| Layer | Technologies |
-|---|---|
-| **Frontend Framework** | React.js 18 (Vite) |
-| **Styling & Design System** | Tailwind CSS (Charcoal/Navy surfaces + Emerald accents) |
-| **Routing & Auth Guards** | React Router DOM v6 + ProtectedRoute |
-| **Backend Runtime** | Node.js + Express.js |
-| **Database** | PostgreSQL (Supabase) with `pg` connection pool |
-| **Authentication & Crypto** | JWT (HttpOnly Cookies), bcryptjs (12 salt rounds) |
-| **Validation** | Zod |
-| **Testing** | Vitest + Supertest |
+```mermaid
+flowchart TD
+    subgraph Client["Frontend Client (React 18 + Vite)"]
+        UI["SPA Routes (Lazy Loaded with Suspense)"]
+        Monaco["Monaco Code Editor"]
+        Console["LeetCode Console (Run / Submit)"]
+    end
 
----
+    subgraph Backend["API Server (Express on Render)"]
+        ReqLog["Request Logger & X-Request-Id"]
+        Security["Helmet CSP, CORS, Rate Limiters"]
+        Auth["JWT & HttpOnly Cookie Middleware"]
+        Services["Domain Services (Tutor, Execution, Analytics, Revision)"]
+    end
 
-## 📂 Project Structure
+    subgraph External["External Services"]
+        Gemini["Google Gemini 2.5 Flash API"]
+        Sandbox["Judge0 Sandbox / Local Python Engine"]
+        Postgres[("Supabase PostgreSQL Database")]
+    end
 
-```text
-codepulse-ai/
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── auth/
-│   │   │   │   └── ProtectedRoute.jsx
-│   │   │   ├── layout/
-│   │   │   │   ├── AppLayout.jsx
-│   │   │   │   ├── PublicNavbar.jsx
-│   │   │   │   └── Footer.jsx
-│   │   │   └── ui/
-│   │   │       ├── Badge.jsx
-│   │   │       ├── Button.jsx
-│   │   │       ├── Card.jsx
-│   │   │       ├── DemoNoticeBanner.jsx
-│   │   │       └── Input.jsx
-│   │   ├── context/
-│   │   │   ├── AuthContext.jsx
-│   │   │   └── ToastContext.jsx
-│   │   ├── services/
-│   │   │   ├── api.js
-│   │   │   ├── authApi.js
-│   │   │   ├── userApi.js
-│   │   │   └── dashboardApi.js
-│   │   ├── pages/
-│   │   │   ├── DashboardPage.jsx
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── ProfilePage.jsx
-│   │   │   ├── SignupPage.jsx
-│   │   │   └── ...
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── package.json
-│   └── vite.config.js
-├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── db.js
-│   │   │   └── env.js
-│   │   ├── controllers/
-│   │   │   ├── auth.controller.js
-│   │   │   ├── user.controller.js
-│   │   │   └── dashboard.controller.js
-│   │   ├── middleware/
-│   │   │   ├── auth.middleware.js
-│   │   │   ├── error.middleware.js
-│   │   │   └── validate.middleware.js
-│   │   ├── repositories/
-│   │   │   ├── user.repository.js
-│   │   │   ├── activity.repository.js
-│   │   │   └── statistics.repository.js
-│   │   ├── routes/
-│   │   │   ├── auth.routes.js
-│   │   │   ├── user.routes.js
-│   │   │   └── dashboard.routes.js
-│   │   ├── services/
-│   │   │   ├── auth.service.js
-│   │   │   ├── user.service.js
-│   │   │   └── dashboard.service.js
-│   │   ├── validators/
-│   │   │   ├── auth.validator.js
-│   │   │   └── profile.validator.js
-│   │   ├── app.js
-│   │   └── index.js
-│   ├── tests/
-│   │   └── api.test.js
-│   ├── .env.example
-│   ├── package.json
-│   └── vitest.config.js
-├── database/
-│   ├── migrations/
-│   │   ├── 001_users.sql
-│   │   ├── 002_user_profiles.sql
-│   │   ├── 003_user_activity.sql
-│   │   └── 004_student_statistics.sql
-│   └── migrate.js
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── PRD.md
-│   └── ROADMAP.md
-└── README.md
+    Client --> Backend
+    Backend --> Postgres
+    Backend --> Gemini
+    Backend --> Sandbox
 ```
 
 ---
 
-## ⚡ Local Setup Instructions
+## 📂 Repository Structure
 
-### 1. Prerequisites
-- Node.js >= 18.0.0
-- PostgreSQL database instance (or Supabase project)
+```
+CodePulse AI/
+├── .github/workflows/ci.yml       # GitHub Actions CI workflow
+├── client/                        # React 18 + Vite SPA Frontend
+│   ├── public/                    # Favicon, robots.txt, sitemap.xml
+│   ├── src/
+│   │   ├── components/            # Reusable UI, analytics, workspace components
+│   │   ├── hooks/                 # Autosave, telemetry, and heartbeat hooks
+│   │   ├── pages/                 # Route components (lazy-loaded)
+│   │   └── services/              # API clients and HTTP transport
+│   ├── package.json
+│   └── vercel.json                # Vercel SPA routing and security headers
+├── server/                        # Node.js + Express Backend
+│   ├── src/
+│   │   ├── controllers/           # HTTP handlers
+│   │   ├── middleware/            # Auth, admin, logging, validation, error handling
+│   │   ├── repositories/          # Database query abstractions
+│   │   ├── routes/                # Express API routes
+│   │   ├── services/              # Business logic & external adapters
+│   │   └── utils/                 # Statistical analysis & schedulers
+│   ├── tests/                     # 106 automated tests across 6 suites
+│   ├── package.json
+│   └── .env.example
+├── database/                      # SQL migrations (001 through 011)
+├── docs/                          # Architecture, security, API, and interview docs
+└── render.yaml                    # Render production backend deployment config
+```
 
-### 2. Backend Setup
+---
+
+## 🛠️ Local Setup & Development
+
+### Prerequisites
+- Node.js (v20 or higher)
+- PostgreSQL (or free Supabase project)
+- Python 3.10+ (for local code execution)
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/your-username/codepulse-ai.git
+cd codepulse-ai
+```
+
+### 2. Configure Backend Environment
 ```bash
 cd server
-npm install
 cp .env.example .env
-# Edit server/.env with your DATABASE_URL and JWT_SECRET
-
-# Run database migrations
+# Edit .env with your DATABASE_URL, JWT_SECRET, and optional GEMINI_API_KEY
+npm install
 npm run migrate
-
-# Start development backend
-npm run dev
-# Server will run on http://localhost:3001
 ```
 
-### 3. Frontend Setup
+### 3. Configure Frontend Environment
 ```bash
-cd client
-npm install
+cd ../client
 cp .env.example .env
-# Ensure VITE_API_BASE_URL=http://localhost:3001
-
-# Start development client
-npm run dev
-# Client will open on http://localhost:3000
+npm install
 ```
 
-### 4. Running Backend Automated Tests
+### 4. Run Development Servers
 ```bash
+# Terminal 1: Backend API (Port 3001)
+cd server
+npm run dev
+
+# Terminal 2: Frontend SPA (Port 3000)
+cd client
+npm run dev
+```
+
+---
+
+## 🧪 Testing & Verification
+
+The test suite validates authentication, data isolation, progressive hinting, sandboxed execution, analytics, and security:
+
+```bash
+# Run all 106 backend tests
 cd server
 npm test
+
+# Build frontend production bundle
+cd ../client
+npm run build
 ```
 
----
-
-## 🌐 Deployment Instructions
-
-### Backend: Render
-1. Create a **Web Service** on Render connected to your repository.
-2. Root Directory: `server`
-3. Build Command: `npm install`
-4. Start Command: `node src/index.js`
-5. Configure Environment Variables:
-   - `DATABASE_URL`: Your Supabase connection string.
-   - `JWT_SECRET`: A secure 32+ character random secret.
-   - `CLIENT_ORIGIN`: Your deployed frontend URL (e.g., `https://codepulse-ai.vercel.app`).
-   - `NODE_ENV`: `production`
-   - `COOKIE_SAMESITE`: `none` (Required for cross-site cookie transmission between Render & Vercel).
-   - `COOKIE_SECURE`: `true` (HTTPS is required when SameSite is None).
-
-### Frontend: Vercel
-1. Import repository on Vercel.
-2. Root Directory: `client`
-3. Build Command: `npm run build`
-4. Output Directory: `dist`
-5. Configure Environment Variables:
-   - `VITE_API_BASE_URL`: Your Render backend URL (e.g., `https://codepulse-api.onrender.com`).
+**Test Suite Summary: 6/6 test files passed, 106/106 tests passed.**
 
 ---
 
-## 🗺️ Seven-Phase Roadmap
+## 🔒 Security & Data Protection
 
-- [x] **Phase 1: Deployable Frontend & Monaco Workspace**
-- [x] **Phase 2: Backend Foundation, Authentication & PostgreSQL** (Current)
-- [ ] **Phase 3: Problem Catalog, Monaco Editor Integration & Practice Session Tracking**
-- [ ] **Phase 4: Sandboxed Code Execution Engine**
-- [ ] **Phase 5: Spaced-Repetition Retention Tracking**
-- [ ] **Phase 6: End-to-End Testing & Hardening**
-- [ ] **Phase 7: Production Release & CI/CD**
+- **No Passwords in Plaintext:** Salt-hashed with `bcryptjs` (12 rounds).
+- **HttpOnly Cookies:** JWTs protected against client-side script inspection.
+- **IDOR Defense:** All private resources enforce server-side user ownership verification.
+- **Subprocess Isolation:** Untrusted code executed in bounded sandboxes; never in Express.
+- **CSV Formula Sanitization:** Spreadsheet formulas (`=`, `+`, `-`, `@`) escaped on export.
+- **Zero Ordinary Comments:** Codebase strictly adheres to zero-comment production policy.
+
+---
+
+## 📚 Technical Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Database Schema & ERD](docs/DATABASE.md)
+- [API Reference](docs/API.md)
+- [AI Tutor & Guardrails](docs/AI_TUTOR.md)
+- [Security Audit & Isolation](docs/SECURITY.md)
+- [Testing & Quality Assurance](docs/TESTING.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Technical Interview Guide & 40+ Q&As](docs/INTERVIEW_GUIDE.md)
+- [Final Release Checklist](docs/RELEASE_CHECKLIST.md)
+
+---
+
+## 📄 License
+
+MIT License. Designed and engineered for professional educational demonstration.

@@ -34,6 +34,7 @@ const envSchema = z.object({
   EXECUTION_MAX_CONCURRENT_JOBS: z.string().default('2').transform(v => parseInt(v, 10)),
   EXECUTION_POLL_INTERVAL_MS: z.string().default('1500').transform(v => parseInt(v, 10)),
   EXECUTION_JOB_TIMEOUT_MS: z.string().default('120000').transform(v => parseInt(v, 10)),
+  EXPERIMENTS_ENABLED: z.string().default('true').transform(v => v === 'true'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -53,6 +54,7 @@ export const env = parsed.success ? parsed.data : {
   TUTOR_RATE_LIMIT_PER_MINUTE: parseInt(process.env.TUTOR_RATE_LIMIT_PER_MINUTE || '5', 10),
   TUTOR_DAILY_HINT_LIMIT: parseInt(process.env.TUTOR_DAILY_HINT_LIMIT || '50', 10),
   TUTOR_MAX_MESSAGE_LENGTH: parseInt(process.env.TUTOR_MAX_MESSAGE_LENGTH || '2000', 10),
+  EXPERIMENTS_ENABLED: process.env.EXPERIMENTS_ENABLED !== 'false',
   TUTOR_MAX_CODE_LENGTH: parseInt(process.env.TUTOR_MAX_CODE_LENGTH || '15000', 10),
   EXECUTION_PROVIDER: process.env.EXECUTION_PROVIDER || 'judge0',
   JUDGE0_API_URL: process.env.JUDGE0_API_URL,

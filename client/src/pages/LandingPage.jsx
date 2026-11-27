@@ -61,17 +61,14 @@ export default function LandingPage() {
 
             {}
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
-              Stop Copying Solutions.{' '}
+              Learn to Solve,{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-                Start Thinking Like an Engineer.
+                Not Just to Submit.
               </span>
             </h1>
 
-            {}
             <p className="mt-6 text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
-              CodePulse AI is your Socratic coding & retention coach. Instead of dumping full solutions,
-              it nudges your mental models with progressive algorithmic hints, diagnostic questions,
-              and spaced-repetition feedback.
+              Build independent coding skills with progressive AI guidance, hands-on practice, and personalized revision.
             </p>
 
             {}
@@ -403,7 +400,7 @@ export default function LandingPage() {
               </Button>
               <Link to="/signup">
                 <Button variant="secondary" size="lg">
-                  Create Account (Demo)
+                  Create Free Account
                 </Button>
               </Link>
             </div>
