@@ -19,8 +19,7 @@ export default function ExecutionPanel({
   functionName,
   examples = [],
   isDemo,
-}) {
-  const [activeMainTab, setActiveMainTab] = useState('testcase');
+}) {  const [activeMainTab, setActiveMainTab] = useState('testcase');
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
   const [customInput, setCustomInput] = useState('');
   const [customError, setCustomError] = useState(null);
@@ -228,28 +227,36 @@ export default function ExecutionPanel({
       </div>
 
       <div className="px-3.5 py-2.5 border-t border-slate-800 bg-dark-950 flex items-center justify-between gap-3 shrink-0">
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => onRun(currentCode)}
-          disabled={isBusy || isDemo}
-          leftIcon={running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-        >
-          <span>Run</span>
-          <span className="hidden sm:inline text-[10px] text-slate-500 font-mono ml-1">Ctrl+Enter</span>
-        </Button>
+        {isDemo ? (
+          <div className="flex-1 text-center text-xs text-slate-400 py-1">
+            <span className="text-amber-400 font-medium">Sign in</span> to run code and submit solutions
+          </div>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onRun(currentCode)}
+              disabled={isBusy}
+              leftIcon={running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+            >
+              <span>Run</span>
+              <span className="hidden sm:inline text-[10px] text-slate-500 font-mono ml-1">Ctrl+Enter</span>
+            </Button>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => onSubmit(currentCode)}
-          disabled={isBusy || isDemo}
-          leftIcon={submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-          className="shadow-glow-emerald"
-        >
-          <span>Submit</span>
-          <span className="hidden sm:inline text-[10px] text-emerald-200 font-mono ml-1">Ctrl+Shift+Enter</span>
-        </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onSubmit(currentCode)}
+              disabled={isBusy}
+              leftIcon={submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+              className="shadow-glow-emerald"
+            >
+              <span>Submit</span>
+              <span className="hidden sm:inline text-[10px] text-emerald-200 font-mono ml-1">Ctrl+Shift+Enter</span>
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );

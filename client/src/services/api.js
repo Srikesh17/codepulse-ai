@@ -64,7 +64,9 @@ export async function apiClient(endpoint, options = {}) {
         localStorage.removeItem('codepulse_demo_mode');
         if (!endpoint.includes('/api/auth/')) {
           localStorage.removeItem('codepulse_token');
-          window.dispatchEvent(new CustomEvent('codepulse:session-expired'));
+          if (!endpoint.includes('/api/auth/me')) {
+            window.dispatchEvent(new CustomEvent('codepulse:session-expired'));
+          }
         }
       }
 

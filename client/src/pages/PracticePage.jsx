@@ -10,6 +10,7 @@ import {
   FileText,
   History,
   Sparkles,
+  X,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
@@ -485,8 +486,24 @@ export default function PracticePage() {
             </div>
 
             {tutorOpen && (
-              <div className="border-b border-slate-800 bg-dark-950/95 max-h-[280px] overflow-y-auto p-3 shrink-0">
-                <TutorPanel tutor={tutor} />
+              <div className="fixed inset-0 z-50 flex justify-end pointer-events-none">
+                <div className="pointer-events-auto w-full max-w-[420px] bg-dark-900 border-l border-slate-700 shadow-2xl flex flex-col h-full">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 shrink-0">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-emerald-400" />
+                      <span className="font-semibold text-sm text-white">Gemini Socratic Coach</span>
+                    </div>
+                    <button
+                      onClick={() => setTutorOpen(false)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    <TutorPanel tutor={tutor} />
+                  </div>
+                </div>
               </div>
             )}
 

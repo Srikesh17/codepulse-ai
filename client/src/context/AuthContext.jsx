@@ -48,8 +48,10 @@ export function AuthProvider({ children }) {
         }
       } catch (err) {
         if (isMounted) {
-          setUser(null);
-          localStorage.removeItem('codepulse_token');
+          if (err.status === 401) {
+            setUser(null);
+            localStorage.removeItem('codepulse_token');
+          }
         }
       } finally {
         if (isMounted) {

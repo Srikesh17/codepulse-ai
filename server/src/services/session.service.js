@@ -5,7 +5,17 @@ import { statisticsRepository } from '../repositories/statistics.repository.js';
 
 export class SessionService {
   async startOrResumeSession(userId, problemId) {
-    const problem = await problemRepository.findById(problemId);
+    let problem = null;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(problemId);
+    if (isUuid) {
+      problem = await problemRepository.findById(problemId);
+    }
+    if (!problem) {
+      problem = await problemRepository.findBySlug(problemId);
+    }
+    if (!problem) {
+      problem = await problemRepository.findById(problemId);
+    }
     if (!problem) {
       const err = new Error('Problem not found.');
       err.status = 404;
@@ -13,7 +23,7 @@ export class SessionService {
       throw err;
     }
 
-    const existing = await sessionRepository.findActiveSession(userId, problemId);
+    const existing = await sessionRepository.findActiveSession(userId, problem.id);
 
     if (existing) {
       await sessionRepository.updateLastActive(existing.id);
@@ -34,7 +44,7 @@ export class SessionService {
       };
     }
 
-    const session = await sessionRepository.create(userId, problemId);
+    const session = await sessionRepository.create(userId, problem.id);
 
     const { draft } = await sessionRepository.upsertDraft(
       session.id,

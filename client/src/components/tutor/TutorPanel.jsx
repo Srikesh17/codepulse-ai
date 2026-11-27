@@ -7,7 +7,7 @@ import TutorLoading from './TutorLoading';
 import TutorInput from './TutorInput';
 import Button from '../ui/Button';
 
-export default function TutorPanel({ tutor }) {
+export default function TutorPanel({ tutor, showHeader = false }) {
   const {
     messages,
     highestUnlockedLevel,
@@ -37,16 +37,18 @@ export default function TutorPanel({ tutor }) {
 
   return (
     <div className="lg:col-span-3 bg-dark-900 rounded-xl border border-emerald-500/30 flex flex-col overflow-hidden h-full">
-      <div className="px-4 py-3 border-b border-slate-800 bg-gradient-to-r from-dark-950 to-dark-900 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
-          <Brain className="w-4 h-4 text-emerald-400" />
-          <span className="font-bold text-xs text-white">Gemini Socratic Coach</span>
+      {showHeader && (
+        <div className="px-4 py-3 border-b border-slate-800 bg-gradient-to-r from-dark-950 to-dark-900 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <Brain className="w-4 h-4 text-emerald-400" />
+            <span className="font-bold text-xs text-white">Gemini Socratic Coach</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+            <Sparkles className="w-3 h-3 text-emerald-400" />
+            <span>Active</span>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-          <Sparkles className="w-3 h-3 text-emerald-400" />
-          <span>Active</span>
-        </div>
-      </div>
+      )}
 
       <TeachingModeSelector
         mode={mode}
