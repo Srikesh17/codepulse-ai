@@ -189,52 +189,48 @@ export default function DashboardPage() {
       </div>
 
       {}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white">Recommended for You</h2>
-            <Link to="/problems" className="text-xs text-emerald-400 hover:text-emerald-300">
-              Browse all problems →
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {SAMPLE_PROBLEMS.map((prob) => (
-              <Card key={prob.id} hoverEffect className="p-4 bg-dark-900 border-slate-800 flex items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{prob.title}</span>
-                    <Badge
-                      variant={
-                        prob.difficulty === 'Easy'
-                          ? 'emerald'
-                          : prob.difficulty === 'Medium'
-                          ? 'amber'
-                          : 'red'
-                      }
-                      size="sm"
-                    >
-                      {prob.difficulty}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-400">
-                    <span className="text-slate-400">Topic: {prob.topic}</span>
-                    <span>•</span>
-                    <span className="text-slate-500 font-mono">Acceptance: {prob.acceptance}</span>
-                  </div>
-                </div>
-
-                <Link to={`/practice/${prob.id}`}>
-                  <Button variant="secondary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                    Solve
-                  </Button>
-                </Link>
-              </Card>
-            ))}
-          </div>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-white">Recommended for You</h2>
+          <Link to="/problems" className="text-xs text-emerald-400 hover:text-emerald-300">
+            Browse all problems →
+          </Link>
         </div>
 
+        <div className="space-y-3">
+          {SAMPLE_PROBLEMS.map((prob) => (
+            <Card key={prob.id} hoverEffect className="p-4 bg-dark-900 border-slate-800 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-white">{prob.title}</span>
+                  <Badge
+                    variant={
+                      prob.difficulty === 'Easy'
+                        ? 'emerald'
+                        : prob.difficulty === 'Medium'
+                        ? 'amber'
+                        : 'red'
+                    }
+                    size="sm"
+                  >
+                    {prob.difficulty}
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-slate-400">
+                  <span className="text-slate-400">Topic: {prob.topic}</span>
+                  <span>•</span>
+                  <span className="text-slate-500 font-mono">Acceptance: {prob.acceptance}</span>
+                </div>
+              </div>
+
+              <Link to={`/practice/${prob.id}`}>
+                <Button variant="secondary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                  Solve
+                </Button>
+              </Link>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );
