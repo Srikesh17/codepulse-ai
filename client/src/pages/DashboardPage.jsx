@@ -195,12 +195,12 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-white">Recommended for You</h2>
             <Link to="/problems" className="text-xs text-emerald-400 hover:text-emerald-300">
-              Browse all 10 problems →
+              Browse all problems →
             </Link>
           </div>
 
           <div className="space-y-3">
-            {SAMPLE_PROBLEMS.slice(0, 4).map((prob) => (
+            {SAMPLE_PROBLEMS.map((prob) => (
               <Card key={prob.id} hoverEffect className="p-4 bg-dark-900 border-slate-800 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">

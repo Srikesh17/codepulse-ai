@@ -400,11 +400,6 @@ export default function LandingPage() {
               >
                 Launch Demo Workspace
               </Button>
-              <Link to="/signup">
-                <Button variant="secondary" size="lg">
-                  Create Free Account
-                </Button>
-              </Link>
             </div>
           </div>
         </section>
