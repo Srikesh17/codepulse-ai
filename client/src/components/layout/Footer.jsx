@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="border-t border-slate-800/80 bg-dark-950 text-slate-400 text-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          {/* Brand info */}
+          {}
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -31,7 +31,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Product links */}
+          {}
           <div>
             <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">
               Platform
@@ -60,7 +60,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Architecture & Roadmap */}
+          {}
           <div>
             <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">
               Roadmap (7 Phases)
@@ -86,7 +86,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom banner & copyright */}
+        {}
         <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-400/80" />

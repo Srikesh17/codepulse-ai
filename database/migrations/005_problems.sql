@@ -1,6 +1,3 @@
--- Phase 3: Coding Problem Catalog
--- Migration: 005_problems.sql
--- Additive only — never drops existing tables
 
 CREATE TABLE IF NOT EXISTS problems (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

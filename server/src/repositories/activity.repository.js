@@ -2,7 +2,6 @@ import { query } from '../config/db.js';
 
 export class ActivityRepository {
   async logActivity(userId, eventType, metadata = {}) {
-    // Sanitization: never log sensitive values
     const safeMetadata = { ...metadata };
     delete safeMetadata.password;
     delete safeMetadata.passwordHash;

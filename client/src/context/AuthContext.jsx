@@ -24,12 +24,10 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
 
-  // Check active session on initial page load / refresh via GET /api/auth/me
   useEffect(() => {
     let isMounted = true;
 
     async function checkCurrentSession() {
-      // Check if user was in guest demo mode
       const demoFlag = localStorage.getItem('codepulse_demo_mode');
       if (demoFlag === 'true') {
         if (isMounted) {
@@ -49,7 +47,6 @@ export function AuthProvider({ children }) {
           });
         }
       } catch (err) {
-        // Unauthenticated or backend offline - user remains null
         if (isMounted) {
           setUser(null);
           localStorage.removeItem('codepulse_token');
@@ -63,7 +60,6 @@ export function AuthProvider({ children }) {
 
     checkCurrentSession();
 
-    // Listen for 401 events emitted by the API client
     const handleSessionExpired = () => {
       if (isMounted) {
         setUser((currentUser) => {
@@ -84,7 +80,6 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Real Backend Registration
   const signup = async (fullName, email, password) => {
     setLoading(true);
     localStorage.removeItem('codepulse_demo_mode');
@@ -108,7 +103,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Real Backend Login
   const login = async (email, password) => {
     setLoading(true);
     localStorage.removeItem('codepulse_demo_mode');
@@ -132,11 +126,8 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Instant Guest Demo Mode (explicitly marked isDemo: true)
-  // BUG FIX: Do NOT overwrite a real authenticated user with the demo account.
   const exploreDemo = () => {
     if (user && !user.isDemo) {
-      // Real user is already logged in — redirect them to their dashboard instead
       return user;
     }
     localStorage.setItem('codepulse_demo_mode', 'true');
@@ -144,7 +135,6 @@ export function AuthProvider({ children }) {
     return DEMO_USER;
   };
 
-  // Real Backend Logout
   const logout = async () => {
     setLoading(true);
     localStorage.removeItem('codepulse_demo_mode');
@@ -154,7 +144,6 @@ export function AuthProvider({ children }) {
         await authApi.logout();
       }
     } catch (err) {
-      // Even if backend fails, clear client state
       console.warn('Logout network notice:', err.message);
     } finally {
       setUser(null);

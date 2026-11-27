@@ -19,7 +19,7 @@ export default function PublicNavbar() {
     <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-dark-950/80 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+          {}
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 transition-colors shadow-glow-emerald">
               <Activity className="w-5 h-5 transition-transform group-hover:scale-110" />
@@ -32,7 +32,7 @@ export default function PublicNavbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
+          {}
           <nav className="hidden md:flex items-center gap-8">
             <a
               href="#features"
@@ -54,14 +54,13 @@ export default function PublicNavbar() {
             </a>
             <Link
               to="/problems"
-              className="text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors flex items-center gap-1"
+              className="text-sm font-medium text-slate-300 hover:text-emerald-400 transition-colors"
             >
-              <span>Problems</span>
-              <span className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400 border border-slate-700">Preview</span>
+              Problems
             </Link>
           </nav>
 
-          {/* Action Buttons */}
+          {}
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
@@ -105,7 +104,7 @@ export default function PublicNavbar() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
+          {}
           <div className="flex md:hidden items-center gap-2">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -118,7 +117,7 @@ export default function PublicNavbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-800 bg-dark-950 px-4 pt-3 pb-6 space-y-4 animate-in slide-in-from-top-2 duration-150">
           <nav className="flex flex-col space-y-3">

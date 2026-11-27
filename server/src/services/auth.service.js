@@ -25,7 +25,6 @@ export class AuthService {
       throw err;
     }
 
-    // 12 salt rounds as required
     const passwordHash = await bcrypt.hash(password, 12);
 
     const user = await userRepository.createWithProfileAndStats({
@@ -34,7 +33,6 @@ export class AuthService {
       passwordHash,
     });
 
-    // Audit log
     await activityRepository.logActivity(user.id, 'user_registered', {
       email: user.email,
     });
@@ -69,7 +67,6 @@ export class AuthService {
       throw err;
     }
 
-    // Audit log
     await activityRepository.logActivity(user.id, 'user_logged_in', {
       email: user.email,
     });

@@ -17,12 +17,12 @@ export default function App() {
   return (
     <ToastProvider>
       <Routes>
-        {/* Public Pages */}
+        {}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
 
-        {/* Student Workspace (Protected by ProtectedRoute) */}
+        {}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
@@ -33,7 +33,7 @@ export default function App() {
           </Route>
         </Route>
 
-        {/* 404 Catch-All */}
+        {}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </ToastProvider>

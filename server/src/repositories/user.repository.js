@@ -26,7 +26,6 @@ export class UserRepository {
     try {
       await client.query('BEGIN');
 
-      // 1. Insert User
       const userRes = await client.query(
         `INSERT INTO users (full_name, email, password_hash)
          VALUES ($1, $2, $3)
@@ -35,14 +34,12 @@ export class UserRepository {
       );
       const user = userRes.rows[0];
 
-      // 2. Insert Default Profile
       await client.query(
         `INSERT INTO user_profiles (user_id, preferred_language, learning_goal, bio)
          VALUES ($1, 'python', 'Master Algorithmic Patterns', '')`,
         [user.id]
       );
 
-      // 3. Insert Default Statistics (all initialized to zero)
       await client.query(
         `INSERT INTO student_statistics (user_id, problems_solved, total_attempts, hints_used, current_streak)
          VALUES ($1, 0, 0, 0, 0)`,

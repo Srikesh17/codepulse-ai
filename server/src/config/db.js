@@ -40,7 +40,6 @@ export async function query(text, params) {
   const res = await p.query(text, params);
   const duration = Date.now() - start;
   if (env.NODE_ENV === 'development') {
-    // console.log('executed query', { text, duration, rows: res.rowCount });
   }
   return res;
 }

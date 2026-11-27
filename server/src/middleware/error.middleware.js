@@ -10,7 +10,6 @@ export function notFoundHandler(req, res, next) {
 export function errorHandler(err, req, res, next) {
   const statusCode = err.status || err.statusCode || 500;
   
-  // Basic structured logging
   console.error(`[ERROR ${statusCode}] ${req.method} ${req.originalUrl}:`, {
     message: err.message,
     stack: env.NODE_ENV === 'development' ? err.stack : undefined,

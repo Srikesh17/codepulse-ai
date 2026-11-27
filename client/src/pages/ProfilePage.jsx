@@ -37,7 +37,6 @@ export default function ProfilePage() {
     bio: user?.bio || '',
   });
 
-  // Fetch full profile from API if authenticated
   useEffect(() => {
     if (isDemo) return;
 
@@ -79,7 +78,6 @@ export default function ProfilePage() {
     setSaving(true);
     setError(null);
 
-    // If demo mode, save in memory / context only
     if (isDemo) {
       updateAuthUser({
         name: formData.fullName,
@@ -108,7 +106,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
+      {}
       <div className="pb-2 border-b border-slate-800">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
           Student Profile
@@ -127,10 +125,10 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Main Profile Card */}
+      {}
       <Card className="p-6 bg-dark-900 border-slate-800 space-y-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          {/* Avatar Placeholder */}
+          {}
           <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border-2 border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-2xl uppercase shadow-glow-emerald shrink-0">
             {formData.fullName.slice(0, 2) || 'ST'}
           </div>
@@ -181,7 +179,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* View / Edit Form */}
+        {}
         {isEditing ? (
           <form onSubmit={handleSave} className="pt-4 border-t border-slate-800 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -269,7 +267,7 @@ export default function ProfilePage() {
         )}
       </Card>
 
-      {/* Backend & Database Persistence Architecture Info */}
+      {}
       <Card className="p-6 bg-dark-900 border-slate-800 space-y-4">
         <h3 className="text-base font-bold text-white">Database & Persistence Architecture</h3>
         <div className="space-y-3 text-xs text-slate-300">

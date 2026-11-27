@@ -99,11 +99,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-dark-950 flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background Glow */}
+      {}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-emerald-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
 
       <div className="max-w-md w-full mx-auto space-y-6">
-        {/* Header Logo */}
+        {}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 transition-colors shadow-glow-emerald">
@@ -117,7 +117,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Session Expired Notice */}
+        {}
         {sessionExpiredNotice && (
           <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
@@ -125,10 +125,10 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Notice Banner */}
+        {}
         <DemoNoticeBanner compact />
 
-        {/* Form Card */}
+        {}
         <Card className="p-6 sm:p-8 space-y-6 bg-dark-900/90 border-slate-800 shadow-xl">
           {generalError && (
             <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
@@ -141,7 +141,7 @@ export default function LoginPage() {
             <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-300 flex items-center gap-2">
               <Info className="w-4 h-4 shrink-0 text-blue-400" />
               <span>
-                Password reset emails will be sent via SendGrid in Phase 3. If you forgot credentials, create a new account or use Explore Demo below.
+                If you forgot your password, please create a new student account or explore in guest preview mode.
               </span>
             </div>
           )}
@@ -206,7 +206,7 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          {/* Quick Demo Credential Autofill */}
+          {}
           <div className="p-3 rounded-lg bg-slate-800/40 border border-slate-700/60 flex items-center justify-between gap-3 text-xs">
             <div className="space-y-0.5 text-slate-400 text-[11px]">
               <div><strong className="text-slate-300">Sample Creds:</strong> student@example.com</div>
@@ -221,7 +221,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {/* One-click Explore Demo Button */}
+          {}
           <div className="relative pt-2">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-800" />
@@ -250,9 +250,9 @@ export default function LoginPage() {
         </Card>
       </div>
 
-      {/* Footer disclaimer */}
+      {}
       <div className="text-center text-xs text-slate-600 mt-8">
-        CodePulse AI • Phase 2 Backend Foundation & PostgreSQL
+        CodePulse AI • Socratic Coding & Retention Coach
       </div>
     </div>
   );

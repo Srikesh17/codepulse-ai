@@ -35,7 +35,6 @@ export default function SignupPage() {
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
 
-  // Password strength indicators
   const hasMinLength = formData.password.length >= 8;
   const hasLetter = /[A-Za-z]/.test(formData.password);
   const hasNumber = /[0-9]/.test(formData.password);
@@ -119,11 +118,11 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-dark-950 flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background Glow */}
+      {}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-emerald-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
 
       <div className="max-w-md w-full mx-auto space-y-6">
-        {/* Header Logo */}
+        {}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 transition-colors shadow-glow-emerald">
@@ -137,10 +136,10 @@ export default function SignupPage() {
           </p>
         </div>
 
-        {/* Notice Banner */}
+        {}
         <DemoNoticeBanner compact />
 
-        {/* Form Card */}
+        {}
         <Card className="p-6 sm:p-8 space-y-6 bg-dark-900/90 border-slate-800 shadow-xl">
           {generalError && (
             <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
@@ -189,7 +188,7 @@ export default function SignupPage() {
                 autoComplete="new-password"
               />
 
-              {/* Password strength checklist */}
+              {}
               {formData.password && (
                 <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
                   <div className={`flex items-center gap-1 ${hasMinLength ? 'text-emerald-400' : 'text-slate-500'}`}>
@@ -251,7 +250,7 @@ export default function SignupPage() {
             </Button>
           </form>
 
-          {/* Quick Bypass / Explore Demo */}
+          {}
           <div className="relative pt-2">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-800" />
@@ -280,9 +279,9 @@ export default function SignupPage() {
         </Card>
       </div>
 
-      {/* Footer disclaimer */}
+      {}
       <div className="text-center text-xs text-slate-600 mt-8">
-        CodePulse AI • Phase 2 Backend Foundation & PostgreSQL
+        CodePulse AI • Socratic Coding & Retention Coach
       </div>
     </div>
   );

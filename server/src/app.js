@@ -9,12 +9,12 @@ import userRoutes from './routes/user.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import problemRoutes from './routes/problem.routes.js';
 import sessionRoutes from './routes/session.routes.js';
+import tutorRoutes from './routes/tutor.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
 export function createApp() {
   const app = express();
 
-  // Security headers
   app.use(
     helmet({
       contentSecurityPolicy: env.NODE_ENV === 'production',
@@ -22,7 +22,6 @@ export function createApp() {
     })
   );
 
-  // CORS configuration
   const allowedOrigins = [
     env.CLIENT_ORIGIN,
     'http://localhost:5173',
@@ -33,7 +32,6 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Allow requests with no origin (like mobile apps, curl, or Postman)
         if (!origin) return callback(null, true);
 
         const isAllowed = allowedOrigins.some((allowed) => {
@@ -62,11 +60,9 @@ export function createApp() {
     })
   );
 
-  // Body and cookie parsing
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
-  // Health check endpoint
   app.get('/api/health', async (req, res) => {
     const dbHealth = await checkDatabaseHealth();
     const isHealthy = dbHealth.status === 'connected' || dbHealth.status === 'unconfigured';
@@ -82,14 +78,13 @@ export function createApp() {
     });
   });
 
-  // API Routes
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/problems', problemRoutes);
   app.use('/api/sessions', sessionRoutes);
+  app.use('/api/tutor', tutorRoutes);
 
-  // 404 & Central Error Handling
   app.use(notFoundHandler);
   app.use(errorHandler);
 

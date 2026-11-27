@@ -1,5 +1,3 @@
--- Migration: 001_users.sql
--- Description: Create users table for authentication and identity
 
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -10,5 +8,4 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Index on email for fast lookups during login/registration
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(LOWER(email));

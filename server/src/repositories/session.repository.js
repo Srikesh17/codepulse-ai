@@ -1,7 +1,6 @@
 import { query, getClient } from '../config/db.js';
 
 export class SessionRepository {
-  // ─── Sessions ──────────────────────────────────────────────
 
   async findActiveSession(userId, problemId) {
     const res = await query(
@@ -60,18 +59,11 @@ export class SessionRepository {
     );
   }
 
-  // ─── Drafts ────────────────────────────────────────────────
-
-  /**
-   * Upsert a code draft.
-   * Returns { conflict: true } if the submitted version is behind the stored version.
-   */
   async upsertDraft(sessionId, code, incomingVersion, language = 'python') {
     const client = await getClient();
     try {
       await client.query('BEGIN');
 
-      // Lock the existing draft row (if any)
       const existing = await client.query(
         `SELECT version FROM code_drafts WHERE session_id = $1 FOR UPDATE`,
         [sessionId]
@@ -79,13 +71,11 @@ export class SessionRepository {
 
       if (existing.rows.length > 0) {
         const storedVersion = existing.rows[0].version;
-        // Version conflict: reject stale writes
         if (incomingVersion < storedVersion) {
           await client.query('ROLLBACK');
           return { conflict: true, storedVersion };
         }
 
-        // Update
         const res = await client.query(
           `UPDATE code_drafts
            SET code = $1, version = $2, language = $3, updated_at = NOW()
@@ -96,7 +86,6 @@ export class SessionRepository {
         await client.query('COMMIT');
         return { conflict: false, draft: res.rows[0] };
       } else {
-        // Insert first draft
         const res = await client.query(
           `INSERT INTO code_drafts (session_id, code, version, language, updated_at)
            VALUES ($1, $2, 1, $3, NOW())
@@ -121,8 +110,6 @@ export class SessionRepository {
     );
     return res.rows[0] || null;
   }
-
-  // ─── Attempts ──────────────────────────────────────────────
 
   async createAttempt(sessionId, codeSnapshot, language, attemptType) {
     const res = await query(

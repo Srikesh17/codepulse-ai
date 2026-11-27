@@ -1,5 +1,3 @@
--- Phase 3: Code Drafts (autosave)
--- Migration: 007_code_drafts.sql
 
 CREATE TABLE IF NOT EXISTS code_drafts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

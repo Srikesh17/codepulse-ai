@@ -37,7 +37,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-dark-950 text-slate-100 flex flex-col md:flex-row">
-      {/* Mobile Top Header */}
+      {}
       <header className="md:hidden border-b border-slate-800 bg-dark-900 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -53,14 +53,14 @@ export default function AppLayout() {
         </button>
       </header>
 
-      {/* Sidebar Navigation */}
+      {}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-dark-900/95 border-r border-slate-800/80 flex flex-col justify-between p-4 backdrop-blur-md transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="space-y-6">
-          {/* Logo */}
+          {}
           <div className="flex items-center justify-between px-2 pt-2">
             <Link to="/" className="flex items-center gap-2.5 group">
               <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 transition-colors shadow-glow-emerald">
@@ -81,7 +81,7 @@ export default function AppLayout() {
             </button>
           </div>
 
-          {/* Student Status Card */}
+          {}
           <div className="px-3 py-2.5 rounded-xl bg-dark-950 border border-slate-800/80">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold text-xs uppercase">
@@ -99,7 +99,7 @@ export default function AppLayout() {
             </div>
           </div>
 
-          {/* Navigation Links */}
+          {}
           <nav className="space-y-1.5">
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2 font-mono">
               Workspace
@@ -134,7 +134,7 @@ export default function AppLayout() {
           </nav>
         </div>
 
-        {/* Sidebar Footer */}
+        {}
         <div className="pt-4 border-t border-slate-800/80 space-y-3">
           <DemoNoticeBanner compact />
 
@@ -148,7 +148,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />

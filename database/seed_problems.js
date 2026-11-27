@@ -1,9 +1,3 @@
-/**
- * CodePulse AI — Problem Seed Script (Phase 3)
- * Idempotent: uses INSERT ... ON CONFLICT (slug) DO NOTHING
- * Run: node database/seed_problems.js
- */
-
 import pg from 'pg';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
@@ -58,7 +52,7 @@ A string is valid if:
       { input: 's = "()[]{}"', output: 'true' },
       { input: 's = "(]"', output: 'false' },
     ],
-    constraints: ['1 <= s.length <= 10^4', 's consists of parentheses only \\'()[]{}\\''],
+    constraints: ['1 <= s.length <= 10^4', "s consists of parentheses only '()[]{}'"],
     function_name: 'isValid',
     starter_code: `class Solution:
     def isValid(self, s: str) -> bool:

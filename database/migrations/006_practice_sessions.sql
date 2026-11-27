@@ -1,5 +1,3 @@
--- Phase 3: Practice Sessions
--- Migration: 006_practice_sessions.sql
 
 CREATE TABLE IF NOT EXISTS practice_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -7,10 +7,9 @@ import { registerSchema, loginSchema } from '../validators/auth.validator.js';
 
 const router = Router();
 
-// Rate limiter for auth endpoints (prevent credential brute-force)
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 30, // limit each IP to 30 requests per window
+  windowMs: 15 * 60 * 1000, 
+  max: 30, 
   standardHeaders: true,
   legacyHeaders: false,
   message: {

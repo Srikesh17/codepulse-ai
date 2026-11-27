@@ -1,5 +1,3 @@
--- Migration: 002_user_profiles.sql
--- Description: Create user profiles table for student preferences and metadata
 
 CREATE TABLE IF NOT EXISTS user_profiles (
   user_id UUID PRIMARY KEY

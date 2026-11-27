@@ -1,5 +1,3 @@
--- Migration: 003_user_activity.sql
--- Description: Create user activity table for event tracking and audit logs
 
 CREATE TABLE IF NOT EXISTS user_activity (
   id BIGSERIAL PRIMARY KEY,

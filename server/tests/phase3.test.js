@@ -8,7 +8,6 @@ import { activityRepository } from '../src/repositories/activity.repository.js';
 import { statisticsRepository } from '../src/repositories/statistics.repository.js';
 
 describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
-  // In-memory data store for tests
   let mockUsers = [];
   let mockProblems = [];
   let mockSessions = [];
@@ -72,7 +71,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     mockActivities = [];
     vi.restoreAllMocks();
 
-    // ─── User Repo Mocks ──────────────────────────────────────────────────
     vi.spyOn(userRepository, 'findByEmail').mockImplementation(async (email) => {
       return mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
     });
@@ -113,7 +111,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
       }
     );
 
-    // ─── Problem Repo Mocks ───────────────────────────────────────────────
     vi.spyOn(problemRepository, 'findAll').mockImplementation(async (filters = {}, pagination = { page: 1, limit: 20 }) => {
       let filtered = mockProblems.filter(p => p.is_published);
       if (filters.search) {
@@ -146,7 +143,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
       return mockProblems.find(p => p.id === id && p.is_published) || null;
     });
 
-    // ─── Session Repo Mocks ───────────────────────────────────────────────
     vi.spyOn(sessionRepository, 'findActiveSession').mockImplementation(async (userId, problemId) => {
       const session = mockSessions.find(
         s => s.user_id === userId && s.problem_id === problemId && ['active', 'paused'].includes(s.status)
@@ -248,7 +244,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
       return mockAttempts.filter(a => a.session_id === sessionId);
     });
 
-    // ─── Activity & Stats Mocks ───────────────────────────────────────────
     vi.spyOn(activityRepository, 'logActivity').mockImplementation(async (userId, eventType, metadata = {}) => {
       const record = {
         id: mockActivities.length + 1,
@@ -288,7 +283,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     });
   });
 
-  // Helper to register and return cookie
   async function createAuthenticatedUser(name = 'Test Student', email = 'test@example.com') {
     const res = await request(app)
       .post('/api/auth/register')
@@ -303,7 +297,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     };
   }
 
-  // 1. Authenticated users can list published problems
   it('1. Authenticated users can list published problems', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -317,7 +310,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(res.body.data.total).toBe(3);
   });
 
-  // 2. Search filter returns correct results
   it('2. Search filter returns correct matching problems', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -331,7 +323,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(res.body.data.problems[0].title).toBe('Two Sum');
   });
 
-  // 3. Difficulty filter works
   it('3. Difficulty filter works correctly', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -345,7 +336,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(res.body.data.problems[0].difficulty).toBe('medium');
   });
 
-  // 4. Unknown slug returns 404
   it('4. Unknown problem slug returns 404 Not Found', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -358,7 +348,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(res.body.error).toContain('not found');
   });
 
-  // 5. Starting a session creates a draft with starter code
   it('5. Starting a session initializes a draft with problem starter code', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -375,11 +364,9 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(res.body.data.isNew).toBe(true);
   });
 
-  // 6. Reopening same problem resumes correct session
   it('6. Reopening the same problem resumes the existing active session', async () => {
     const { cookie } = await createAuthenticatedUser();
 
-    // Start session 1
     const firstRes = await request(app)
       .post('/api/sessions')
       .set('Cookie', cookie)
@@ -388,14 +375,12 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
 
     const sessionId = firstRes.body.data.session.id;
 
-    // Save customized code
     await request(app)
       .put(`/api/sessions/${sessionId}/draft`)
       .set('Cookie', cookie)
       .set('X-CodePulse-Client', 'test')
       .send({ code: '# My updated solution code\n', version: 1 });
 
-    // Reopen problem
     const secondRes = await request(app)
       .post('/api/sessions')
       .set('Cookie', cookie)
@@ -408,7 +393,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(secondRes.body.data.draft.code).toBe('# My updated solution code\n');
   });
 
-  // 7. Draft update increments version
   it('7. Updating code draft increments version', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -431,7 +415,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(draftRes.body.data.version).toBe(2);
   });
 
-  // 8. Version conflict (stale version) returns 409
   it('8. Saving draft with stale version returns 409 Conflict', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -443,14 +426,12 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
 
     const sessionId = sessRes.body.data.session.id;
 
-    // Advance draft to version 2
     await request(app)
       .put(`/api/sessions/${sessionId}/draft`)
       .set('Cookie', cookie)
       .set('X-CodePulse-Client', 'test')
       .send({ code: '# version 2', version: 1 });
 
-    // Stale write sending version 0 against stored version 2
     const conflictRes = await request(app)
       .put(`/api/sessions/${sessionId}/draft`)
       .set('Cookie', cookie)
@@ -462,12 +443,10 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(conflictRes.body.error).toContain('conflict');
   });
 
-  // 9. User A cannot access User B's session (403)
   it('9. User A cannot access User B\'s practice session (403 Forbidden)', async () => {
     const userA = await createAuthenticatedUser('User A', 'usera@example.com');
     const userB = await createAuthenticatedUser('User B', 'userb@example.com');
 
-    // User A creates a session
     const sessA = await request(app)
       .post('/api/sessions')
       .set('Cookie', userA.cookie)
@@ -476,7 +455,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
 
     const sessionAId = sessA.body.data.session.id;
 
-    // User B tries to view User A's session
     const forbiddenGet = await request(app)
       .get(`/api/sessions/${sessionAId}`)
       .set('Cookie', userB.cookie);
@@ -484,7 +462,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(forbiddenGet.status).toBe(403);
     expect(forbiddenGet.body.success).toBe(false);
 
-    // User B tries to save draft to User A's session
     const forbiddenPut = await request(app)
       .put(`/api/sessions/${sessionAId}/draft`)
       .set('Cookie', userB.cookie)
@@ -495,7 +472,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(forbiddenPut.body.success).toBe(false);
   });
 
-  // 10. Manual attempt stored as not_evaluated
   it('10. Manual attempt is stored with evaluation_status: not_evaluated', async () => {
     const { cookie } = await createAuthenticatedUser();
 
@@ -519,7 +495,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
     expect(attemptRes.body.data.attempt_type).toBe('manual_snapshot');
   });
 
-  // 11. No manual attempt increments problems_solved
   it('11. Manual attempt increments total_attempts but leaves problems_solved at 0', async () => {
     const { user, cookie } = await createAuthenticatedUser();
 
@@ -531,7 +506,6 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
 
     const sessionId = sessRes.body.data.session.id;
 
-    // Take two snapshots
     await request(app)
       .post(`/api/sessions/${sessionId}/attempts`)
       .set('Cookie', cookie)
@@ -546,10 +520,9 @@ describe('CodePulse AI — Problem Catalog & Workspace Suite (Phase 3)', () => {
 
     const stats = await statisticsRepository.getStatsByUserId(user.id);
     expect(stats.totalAttempts).toBe(2);
-    expect(stats.problemsSolved).toBe(0); // MUST NEVER be incremented without execution
+    expect(stats.problemsSolved).toBe(0); 
   });
 
-  // 12. Unauthenticated access to problem routes is rejected
   it('12. Unauthenticated access to problems or sessions returns 401', async () => {
     const unauthProb = await request(app).get('/api/problems');
     expect(unauthProb.status).toBe(401);

@@ -30,7 +30,6 @@ export default function DashboardPage() {
   const [activityData, setActivityData] = useState([]);
 
   const fetchDashboardData = useCallback(async () => {
-    // If in demo guest preview mode, provide local demo values without calling server
     if (isDemo) {
       setOverviewData({
         user: { fullName: user?.name || 'Alex Rivera (Guest Demo)' },
@@ -80,7 +79,6 @@ export default function DashboardPage() {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // Derived statistics (with zero defaults for real new accounts)
   const stats = overviewData?.statistics || {
     problemsSolved: 0,
     totalAttempts: 0,
@@ -121,7 +119,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Welcome Banner */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
         <div>
           <div className="flex items-center gap-2">
@@ -161,7 +159,7 @@ export default function DashboardPage() {
 
       <DemoNoticeBanner compact={!isDemo} />
 
-      {/* Error state */}
+      {}
       {error && (
         <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-xs text-red-300">
@@ -174,7 +172,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* 4 Stat Cards */}
+      {}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((stat, i) => {
           const Icon = stat.icon;
@@ -195,9 +193,9 @@ export default function DashboardPage() {
         })}
       </div>
 
-      {/* Recent Activity & Recommended Problems */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recommended Coding Problems */}
+        {}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-white">Recommended for You</h2>
@@ -242,7 +240,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Recent Activity from PostgreSQL */}
+        {}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-white">Database Activity Stream</h2>
@@ -313,7 +311,7 @@ export default function DashboardPage() {
             <div className="pt-2 border-t border-slate-800/80">
               <Link to="/analytics">
                 <Button variant="ghost" size="sm" className="w-full text-xs">
-                  View Analytics Charts (Demo Preview) →
+                  View Analytics Overview →
                 </Button>
               </Link>
             </div>

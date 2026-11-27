@@ -7,7 +7,6 @@ import { activityRepository } from '../src/repositories/activity.repository.js';
 import { statisticsRepository } from '../src/repositories/statistics.repository.js';
 
 describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
-  // In-memory test store
   let mockUsers = [];
   let mockProfiles = {};
   let mockStats = {};
@@ -20,13 +19,11 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     mockActivities = [];
     vi.restoreAllMocks();
 
-    // Mock userRepository.findByEmail
     vi.spyOn(userRepository, 'findByEmail').mockImplementation(async (email) => {
       const user = mockUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
       return user || null;
     });
 
-    // Mock userRepository.findById
     vi.spyOn(userRepository, 'findById').mockImplementation(async (id) => {
       const user = mockUsers.find(u => u.id === id);
       if (!user) return null;
@@ -40,7 +37,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
       };
     });
 
-    // Mock userRepository.createWithProfileAndStats
     vi.spyOn(userRepository, 'createWithProfileAndStats').mockImplementation(
       async ({ fullName, email, passwordHash }) => {
         const id = 'usr_' + Math.random().toString(36).substring(2, 9);
@@ -71,7 +67,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
       }
     );
 
-    // Mock userRepository.updateProfile
     vi.spyOn(userRepository, 'updateProfile').mockImplementation(
       async (userId, updates) => {
         const user = mockUsers.find(u => u.id === userId);
@@ -88,7 +83,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
       }
     );
 
-    // Mock activityRepository.logActivity
     vi.spyOn(activityRepository, 'logActivity').mockImplementation(
       async (userId, eventType, metadata = {}) => {
         const record = {
@@ -103,7 +97,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
       }
     );
 
-    // Mock activityRepository.getRecentActivityByUser
     vi.spyOn(activityRepository, 'getRecentActivityByUser').mockImplementation(
       async (userId, limit = 10) => {
         return mockActivities
@@ -113,7 +106,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
       }
     );
 
-    // Mock statisticsRepository.getStatsByUserId
     vi.spyOn(statisticsRepository, 'getStatsByUserId').mockImplementation(
       async (userId) => {
         return (
@@ -129,7 +121,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     );
   });
 
-  // 1 & 2. Registration creates a user & passwords are secure
   it('1 & 2. Registration creates a user and stores securely hashed password', async () => {
     const res = await request(app)
       .post('/api/auth/register')
@@ -145,13 +136,11 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(res.body.user.fullName).toBe('Jane Doe');
     expect(res.body.user.password_hash).toBeUndefined();
 
-    // Verify cookie was set
     const cookieHeader = res.headers['set-cookie'];
     expect(cookieHeader).toBeDefined();
     expect(cookieHeader[0]).toContain('codepulse_token=');
     expect(cookieHeader[0]).toContain('HttpOnly');
 
-    // Verify password is encrypted in repository
     const stored = mockUsers.find(u => u.email === 'jane@example.com');
     expect(stored).toBeDefined();
     expect(stored.password_hash).not.toBe('ValidPassword123!');
@@ -159,7 +148,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(isBcryptHash).toBe(true);
   });
 
-  // 3. Duplicate email is rejected
   it('3. Duplicate email registration is rejected with 409 Conflict', async () => {
     await request(app).post('/api/auth/register').send({
       fullName: 'First Student',
@@ -178,12 +166,11 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(res.body.error).toContain('already exists');
   });
 
-  // 4. Invalid registration data is rejected
   it('4. Invalid registration data is rejected with 400 Bad Request', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      fullName: 'J', // too short
+      fullName: 'J', 
       email: 'not-an-email',
-      password: 'weak', // too short, no numbers
+      password: 'weak', 
     });
 
     expect(res.status).toBe(400);
@@ -194,7 +181,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(res.body.details['password']).toBeDefined();
   });
 
-  // 5. Valid login succeeds
   it('5. Valid login succeeds and issues an authentication cookie', async () => {
     await request(app).post('/api/auth/register').send({
       fullName: 'Alex Rivera',
@@ -213,7 +199,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(res.headers['set-cookie']).toBeDefined();
   });
 
-  // 6. Invalid login fails
   it('6. Invalid login fails with generic 401 error', async () => {
     await request(app).post('/api/auth/register').send({
       fullName: 'Alex Rivera',
@@ -231,13 +216,10 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(res.body.error).toBe('Invalid email or password.');
   });
 
-  // 7 & 8. Authenticated /me returns user, unauthenticated returns 401
   it('7 & 8. Authenticated GET /api/auth/me returns user, unauthenticated returns 401', async () => {
-    // Unauthenticated
     const unauthRes = await request(app).get('/api/auth/me');
     expect(unauthRes.status).toBe(401);
 
-    // Authenticate
     const regRes = await request(app).post('/api/auth/register').send({
       fullName: 'Sarah Connor',
       email: 'sarah@example.com',
@@ -245,7 +227,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     });
     const cookie = regRes.headers['set-cookie'];
 
-    // Authenticated
     const authRes = await request(app)
       .get('/api/auth/me')
       .set('Cookie', cookie);
@@ -256,7 +237,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(authRes.body.user.fullName).toBe('Sarah Connor');
   });
 
-  // 9. Profile updates persist
   it('9. Profile updates persist through PATCH /api/users/me', async () => {
     const reg = await request(app).post('/api/auth/register').send({
       fullName: 'Sam Altman',
@@ -283,7 +263,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(updateRes.body.data.bio).toBe('Building future computing architectures.');
   });
 
-  // 10. New users receive zero statistics
   it('10. New users receive zero statistics on dashboard overview', async () => {
     const reg = await request(app).post('/api/auth/register').send({
       fullName: 'Newbie Student',
@@ -306,7 +285,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     });
   });
 
-  // 11. Recent activity is correctly scoped to current user
   it('11. Recent activity is correctly scoped to current user', async () => {
     const regA = await request(app).post('/api/auth/register').send({
       fullName: 'Student A',
@@ -328,7 +306,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
 
     expect(actARes.status).toBe(200);
     expect(actARes.body.data.length).toBeGreaterThan(0);
-    // Student A's registration event should not belong to Student B
     actARes.body.data.forEach((evt) => {
       if (evt.metadata?.email) {
         expect(evt.metadata.email).toBe('studenta@example.com');
@@ -336,7 +313,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     });
   });
 
-  // 12. Logout clears browser session
   it('12. Logout clears the session cookie', async () => {
     const reg = await request(app).post('/api/auth/register').send({
       fullName: 'Logging Out User',
@@ -357,7 +333,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(clearedCookie[0]).toContain('codepulse_token=;');
   });
 
-  // 13. Dashboard loads after page refresh (session restoration)
   it('13. Dashboard overview loads successfully using existing cookie', async () => {
     const reg = await request(app).post('/api/auth/register').send({
       fullName: 'Persistent Student',
@@ -366,7 +341,6 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     });
     const cookie = reg.headers['set-cookie'];
 
-    // Simulated browser refresh: new request with cookie
     const refreshRes = await request(app)
       .get('/api/dashboard/overview')
       .set('Cookie', cookie);
@@ -375,15 +349,15 @@ describe('CodePulse AI — Backend API Suite (Phase 2)', () => {
     expect(refreshRes.body.data.user.fullName).toBe('Persistent Student');
   });
 
-  // 14. Unknown API routes return 404
   it('14. Unknown API routes return 404', async () => {
     const res = await request(app).get('/api/unknown-endpoint-xyz');
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
   });
 
-  // Bonus: Health check endpoint
   it('Health check endpoint /api/health returns 200 and database status', async () => {
+    const dbModule = await import('../src/config/db.js');
+    vi.spyOn(dbModule, 'checkDatabaseHealth').mockResolvedValue({ status: 'connected', latencyMs: 1 });
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.service).toBe('codepulse-ai-server');

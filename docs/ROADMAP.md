@@ -6,7 +6,7 @@
 | **Phase 1** | **Frontend Prototype & Monaco Workspace** | React, Vite, Tailwind CSS, Monaco Python Editor, Socratic Hint UI, Retention Analytics, Vercel SPA Config | **Completed** |
 | **Phase 2** | **Backend Foundation & Real Authentication** | Express REST API, PostgreSQL schema (users, profiles, activity, stats), bcrypt 12 rounds, HttpOnly JWT cookies, Protected routes, Real Dashboard & Profile integration | **Completed** |
 | **Phase 3** | **Problem Catalog, Monaco Editor Integration & Practice Session Tracking** | Problem schemas in PostgreSQL, session tracking, Monaco editor state binding, autosave engine, version concurrency | **Completed** |
-| **Phase 4** | **Gemini AI Socratic Guidance Engine** | Gemini 1.5 Pro / Flash integration, 3-tier progressive hint pipeline, anti-spoiler guardrails, invariant elicitation | Up Next (Prompt 4) |
-| **Phase 5** | **Sandboxed Code Execution Engine** | Python 3 execution sandbox, timeout limits, test suite evaluation, memory and runtime profiling | Planned |
+| **Phase 4** | **Gemini AI Socratic Guidance Engine** | Gemini API integration (@google/genai), 3-tier progressive hint pipeline, anti-spoiler guardrails, persistent learning context, rate limiting | **Completed** |
+| **Phase 5** | **Sandboxed Code Execution Engine** | Python 3 execution sandbox, timeout limits, test suite evaluation, memory and runtime profiling | Up Next (Prompt 5) |
 | **Phase 6** | **End-to-End Testing & Hardening** | Vitest, Playwright E2E tests, rate limiting, error monitoring, audit logging | Planned |
 | **Phase 7** | **Production Deployment & Launch** | Vercel (Frontend), Render (Backend), Supabase PostgreSQL, Custom Domain & CI/CD | Planned |

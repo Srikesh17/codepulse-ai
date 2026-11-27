@@ -7,7 +7,6 @@ import dotenv from 'dotenv';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load env from server/.env if available
 dotenv.config({ path: path.join(__dirname, '../server/.env') });
 
 const { Pool } = pg;
@@ -29,7 +28,6 @@ export async function runMigrations(databaseUrl = process.env.DATABASE_URL) {
   try {
     console.log('🔄 Checking database connection and running migrations...');
 
-    // Migration tracking table
     await client.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id SERIAL PRIMARY KEY,
@@ -77,7 +75,6 @@ export async function runMigrations(databaseUrl = process.env.DATABASE_URL) {
   }
 }
 
-// Auto-run when executed directly
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   runMigrations()
     .then(() => process.exit(0))

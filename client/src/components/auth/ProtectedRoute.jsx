@@ -22,7 +22,6 @@ export default function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    // Preserve intended destination after login
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

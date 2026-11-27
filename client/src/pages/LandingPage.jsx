@@ -40,26 +40,26 @@ export default function LandingPage() {
       <PublicNavbar />
 
       <main className="flex-1">
-        {/* Top Demo Notice Banner */}
+        {}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <DemoNoticeBanner compact />
         </div>
 
-        {/* HERO SECTION */}
+        {}
         <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
-          {/* Subtle glowing background orbs */}
+          {}
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none -z-10" />
           <div className="absolute top-1/3 left-1/4 w-[300px] h-[250px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none -z-10" />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            {/* Pill Badge */}
+            {}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-900 border border-emerald-500/30 text-emerald-400 text-xs font-medium mb-6 shadow-sm shadow-emerald-950">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Phase 1 Frontend Preview — Socratic AI Coding Platform</span>
+              <span>Socratic AI Coding & Retention Coach</span>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             </div>
 
-            {/* Main Headline */}
+            {}
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
               Stop Copying Solutions.{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
@@ -67,14 +67,14 @@ export default function LandingPage() {
               </span>
             </h1>
 
-            {/* Description */}
+            {}
             <p className="mt-6 text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
               CodePulse AI is your Socratic coding & retention coach. Instead of dumping full solutions,
               it nudges your mental models with progressive algorithmic hints, diagnostic questions,
               and spaced-repetition feedback.
             </p>
 
-            {/* CTA Buttons */}
+            {}
             <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
               <Link to="/signup" className="w-full sm:w-auto">
                 <Button
@@ -119,7 +119,7 @@ export default function LandingPage() {
               )}
             </div>
 
-            {/* Quick trust metrics */}
+            {}
             <div className="mt-12 flex flex-wrap items-center justify-center gap-8 text-xs text-slate-400">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -135,7 +135,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Interactive Workspace Preview Mockup */}
+            {}
             <div className="mt-14 max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-dark-900/90 p-2 sm:p-4 shadow-2xl shadow-black/60 relative">
               <div className="flex items-center justify-between pb-3 px-2 border-b border-slate-800 text-xs text-slate-400">
                 <div className="flex items-center gap-2">
@@ -150,9 +150,9 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Three-panel simulated preview */}
+              {}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-3 text-left">
-                {/* Panel 1: Problem spec */}
+                {}
                 <div className="lg:col-span-4 bg-dark-950 rounded-xl p-4 border border-slate-800/80 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white">1. Two Sum</span>
@@ -167,7 +167,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Panel 2: Editor */}
+                {}
                 <div className="lg:col-span-5 bg-dark-950 rounded-xl p-4 border border-slate-800/80 font-mono text-xs text-slate-300 flex flex-col justify-between">
                   <div className="space-y-1">
                     <div className="text-slate-500"># Solution draft in progress</div>
@@ -188,7 +188,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Panel 3: Socratic Hint */}
+                {}
                 <div className="lg:col-span-3 bg-gradient-to-b from-dark-950 to-dark-900 rounded-xl p-4 border border-emerald-500/30 flex flex-col justify-between">
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
@@ -214,7 +214,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* FEATURE SHOWCASE SECTION */}
+        {}
         <section id="features" className="py-20 border-t border-slate-800/80 bg-dark-900/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -228,7 +228,7 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Feature 1 */}
+              {}
               <Card hoverEffect className="space-y-4">
                 <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                   <Brain className="w-6 h-6" />
@@ -243,7 +243,7 @@ export default function LandingPage() {
                 </div>
               </Card>
 
-              {/* Feature 2 */}
+              {}
               <Card hoverEffect className="space-y-4">
                 <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
                   <Code2 className="w-6 h-6" />
@@ -258,7 +258,7 @@ export default function LandingPage() {
                 </div>
               </Card>
 
-              {/* Feature 3 */}
+              {}
               <Card hoverEffect className="space-y-4">
                 <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
                   <BarChart3 className="w-6 h-6" />
@@ -276,7 +276,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* COMPARISON SECTION: The Socratic Difference */}
+        {}
         <section id="socratic-method" className="py-20 border-t border-slate-800/80 bg-dark-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -290,7 +290,7 @@ export default function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-              {/* Traditional Way */}
+              {}
               <div className="p-6 rounded-2xl bg-dark-900 border border-red-500/30 space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-red-500/20">
                   <span className="font-bold text-red-400 text-sm">The Broken Pattern: Copying</span>
@@ -316,7 +316,7 @@ export default function LandingPage() {
                 </ul>
               </div>
 
-              {/* CodePulse Way */}
+              {}
               <div className="p-6 rounded-2xl bg-dark-900 border border-emerald-500/40 shadow-glow-emerald space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-emerald-500/20">
                   <span className="font-bold text-emerald-400 text-sm">The CodePulse Socratic Approach</span>
@@ -345,7 +345,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
+        {}
         <section id="how-it-works" className="py-20 border-t border-slate-800/80 bg-dark-900/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-16">
@@ -383,14 +383,14 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* CTA BANNER */}
+        {}
         <section className="py-20 border-t border-slate-800/80 bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950 relative overflow-hidden">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
               Ready to experience Socratic coding?
             </h2>
             <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-              Try the Phase 1 frontend preview now. Tour the student dashboard, problem catalog, and Monaco coding workspace in instant demo mode.
+              Explore curated coding problems, practice in our Monaco workspace, and receive progressive AI hints.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Button

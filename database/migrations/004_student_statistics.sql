@@ -1,5 +1,3 @@
--- Migration: 004_student_statistics.sql
--- Description: Create student statistics table for practice milestones and streaks
 
 CREATE TABLE IF NOT EXISTS student_statistics (
   user_id UUID PRIMARY KEY

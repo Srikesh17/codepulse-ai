@@ -1,11 +1,6 @@
 import { query } from '../config/db.js';
 
 export class ProblemRepository {
-  /**
-   * List published problems with optional search/filter/pagination.
-   * @param {{ search?: string, difficulty?: string, topic?: string }} filters
-   * @param {{ page: number, limit: number }} pagination
-   */
   async findAll(filters = {}, pagination = { page: 1, limit: 20 }) {
     const { search, difficulty, topic } = filters;
     const { page, limit } = pagination;
@@ -31,14 +26,12 @@ export class ProblemRepository {
 
     const whereClause = conditions.join(' AND ');
 
-    // Count query
     const countRes = await query(
       `SELECT COUNT(*) AS total FROM problems WHERE ${whereClause}`,
       params
     );
     const total = parseInt(countRes.rows[0].total, 10);
 
-    // Data query
     params.push(limit, offset);
     const dataRes = await query(
       `SELECT id, slug, title, difficulty, topics, examples, function_name, created_at
@@ -58,9 +51,6 @@ export class ProblemRepository {
     };
   }
 
-  /**
-   * Fetch a single problem by its URL slug.
-   */
   async findBySlug(slug) {
     const res = await query(
       `SELECT id, slug, title, description, difficulty, topics, constraints, examples, starter_code, function_name, created_at
@@ -71,9 +61,6 @@ export class ProblemRepository {
     return res.rows[0] || null;
   }
 
-  /**
-   * Fetch a single problem by UUID.
-   */
   async findById(id) {
     const res = await query(
       `SELECT id, slug, title, description, difficulty, topics, constraints, examples, starter_code, function_name, created_at

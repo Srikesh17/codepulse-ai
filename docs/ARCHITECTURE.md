@@ -29,10 +29,30 @@
          ├── problems (Slug, Title, Difficulty, Topics, Starter Code, Constraints)
          ├── practice_sessions (User, Problem, Status, Active Timestamps)
          ├── code_drafts (Session ID, Code, Monotonic Version, Language)
-         └── practice_attempts (Session ID, Snapshot, Type, Evaluation Status)
+         ├── practice_attempts (Session ID, Snapshot, Type, Evaluation Status)
+         ├── tutor_interactions (Session ID, Request ID, Mode, Level, Response, Tokens)
+         └── tutor_session_state (Session ID, Highest Unlocked Level, Total Hints)
 ```
 
-### 2. Practice Sessions, Autosave & Concurrency Model (Phase 3)
+### 2. Gemini AI Socratic Tutor & Guardrail Pipeline (Phase 4)
+
+1. **AI Provider Integration:**
+   - Official `@google/genai` SDK used exclusively server-side.
+   - Structured JSON response generation with schema enforcement.
+   - Request timeouts (30s) and transient failure retry handling.
+2. **Layered Educational Guardrails:**
+   - **Layer 1 (Input Validation):** Zod request validation, message/code length bounding, hint-level bounds (1..3), prompt injection heuristics.
+   - **Layer 2 (Prompt Isolation):** Delimited untrusted user code and questions separated from trusted system instructions. Explicit instructions against prompt disclosure, solution leakage, and persona manipulation.
+   - **Layer 3 (Output Validation):** Regex and heuristic detection of full executable functions, prompt leakage, fabricated code execution claims, and script/HTML injection. Automatic substitution of safe curated fallbacks upon violation.
+3. **Progressive Hinting & State Enforcement:**
+   - Level 1 (Guided Thinking) -> Level 2 (Concept Direction) -> Level 3 (Implementation Guidance).
+   - Server-enforced progression stored in `tutor_session_state`.
+   - Idempotency with client-generated `requestId`.
+4. **Rate Limiting & Cost Controls:**
+   - 5 hint requests per minute per authenticated user (Express rate-limit window).
+   - 50 hint requests per 24 hours per user backed by PostgreSQL queries.
+
+### 3. Practice Sessions, Autosave & Concurrency Model (Phase 3)
 
 1. **Problem Catalog Access:**
    - Client queries `GET /api/problems?search=&difficulty=&topic=&page=&limit=`.

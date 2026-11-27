@@ -1,18 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sessionApi } from '../services/sessionApi';
 
-/**
- * useCodeDraft — Manages autosave, version tracking, and attempt snapshots
- * for the Monaco coding workspace.
- *
- * @param {string|null} sessionId — backend session UUID (null until session loads)
- * @param {string} initialCode — starter code (used only before first draft loads)
- * @param {boolean} isDemo — if true, skips backend calls and saves to localStorage only
- */
 export function useCodeDraft(sessionId, initialCode, isDemo = false) {
   const [code, setCode] = useState(initialCode || '');
   const [version, setVersion] = useState(0);
-  const [saveStatus, setSaveStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error' | 'conflict'
+  const [saveStatus, setSaveStatus] = useState('idle'); 
   const [lastSavedAt, setLastSavedAt] = useState(null);
   const [conflictError, setConflictError] = useState(null);
 
@@ -21,12 +13,9 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
   const codeRef = useRef(code);
   const versionRef = useRef(version);
 
-  // Keep refs in sync
   useEffect(() => { sessionIdRef.current = sessionId; }, [sessionId]);
   useEffect(() => { codeRef.current = code; }, [code]);
   useEffect(() => { versionRef.current = version; }, [version]);
-
-  // ─── Persist to backend ──────────────────────────────────────────────────
 
   const flushSave = useCallback(async () => {
     const sid = sessionIdRef.current;
@@ -34,7 +23,6 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     const currentVersion = versionRef.current;
 
     if (!sid || isDemo) {
-      // Demo mode: save to localStorage keyed by sessionId or 'demo'
       const key = `codepulse_draft_${sid || 'demo'}`;
       localStorage.setItem(key, currentCode);
       setSaveStatus('saved');
@@ -60,8 +48,6 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     }
   }, [isDemo]);
 
-  // ─── Debounced autosave (1500ms inactivity) ──────────────────────────────
-
   const scheduleAutosave = useCallback(() => {
     clearTimeout(autosaveTimerRef.current);
     setSaveStatus('idle');
@@ -75,8 +61,6 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     scheduleAutosave();
   }, [scheduleAutosave]);
 
-  // ─── Keyboard shortcut: Ctrl+S / Cmd+S ──────────────────────────────────
-
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
@@ -89,12 +73,9 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [flushSave]);
 
-  // ─── Flush on unmount ────────────────────────────────────────────────────
-
   useEffect(() => {
     return () => {
       clearTimeout(autosaveTimerRef.current);
-      // Best-effort flush without async (fire and forget)
       if (sessionIdRef.current && codeRef.current) {
         flushSave();
       }
@@ -102,14 +83,10 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ─── Load initial draft when sessionId becomes available ─────────────────
-
   const loadDraft = useCallback((draftCode, draftVersion) => {
     setCode(draftCode);
     setVersion(draftVersion ?? 1);
   }, []);
-
-  // ─── Reset to starter code ───────────────────────────────────────────────
 
   const resetCode = useCallback(() => {
     setCode(initialCode || '');
@@ -118,8 +95,6 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
     setConflictError(null);
     clearTimeout(autosaveTimerRef.current);
   }, [initialCode]);
-
-  // ─── Save attempt snapshot ───────────────────────────────────────────────
 
   const saveAttempt = useCallback(async (attemptType = 'manual_snapshot') => {
     const sid = sessionIdRef.current;

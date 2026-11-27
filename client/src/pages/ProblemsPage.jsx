@@ -23,7 +23,6 @@ function difficultyVariant(d) {
   return 'red';
 }
 
-// Convert backend problem shape → display-ready shape
 function normalize(p) {
   return {
     id: p.slug || p.id,
@@ -56,7 +55,6 @@ export default function ProblemsPage() {
     setError(null);
 
     if (isDemo) {
-      // Demo mode: filter mock data locally
       const filtered = SAMPLE_PROBLEMS.filter((p) => {
         const diff = p.difficulty?.toLowerCase() || '';
         const sel = selectedDifficulty.toLowerCase();
@@ -87,7 +85,6 @@ export default function ProblemsPage() {
       setTotal(res?.data?.total ?? list.length);
       setUsingMockData(false);
     } catch {
-      // Backend unavailable — fall back to mock data with local filtering
       const filtered = SAMPLE_PROBLEMS.filter((p) => {
         const diff = p.difficulty?.toLowerCase() || '';
         const sel = selectedDifficulty.toLowerCase();
@@ -107,7 +104,6 @@ export default function ProblemsPage() {
     }
   }, [isDemo, search, selectedTopic, selectedDifficulty]);
 
-  // Sync URL query params
   useEffect(() => {
     const p = {};
     if (search) p.search = search;
@@ -129,7 +125,7 @@ export default function ProblemsPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -151,9 +147,9 @@ export default function ProblemsPage() {
 
       <DemoNoticeBanner />
 
-      {/* Filter Bar */}
+      {}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-dark-900 p-4 rounded-xl border border-slate-800">
-        {/* Search */}
+        {}
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -165,7 +161,7 @@ export default function ProblemsPage() {
           />
         </div>
 
-        {/* Difficulty Filter */}
+        {}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0">
           {DIFFICULTIES.map((d) => (
             <button
@@ -182,7 +178,7 @@ export default function ProblemsPage() {
           ))}
         </div>
 
-        {/* Topic Filter */}
+        {}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           {TOPICS.map((t) => (
             <button
@@ -200,7 +196,7 @@ export default function ProblemsPage() {
         </div>
       </div>
 
-      {/* Loading */}
+      {}
       {loading && (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
@@ -208,7 +204,7 @@ export default function ProblemsPage() {
         </div>
       )}
 
-      {/* Error */}
+      {}
       {error && !loading && (
         <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-xs text-red-300">
@@ -221,7 +217,7 @@ export default function ProblemsPage() {
         </div>
       )}
 
-      {/* Problem Cards */}
+      {}
       {!loading && (
         <div className="space-y-3">
           {problems.length === 0 ? (

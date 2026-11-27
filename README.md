@@ -11,11 +11,46 @@ CodePulse AI is a modern full-stack web platform designed to eliminate passive p
 - **Frontend:** [Vercel](https://vercel.com)
 - **Backend:** [Render](https://render.com)
 - **Database:** [Supabase PostgreSQL](https://supabase.com)
-- **Current Milestone:** **Phase 3 of 7** — Coding Problem Catalog, Monaco Editor, Practice Sessions, and Attempt Tracking.
+- **Current Milestone:** **Phase 4 of 7** — Gemini AI Tutor, Progressive Hinting, AI Guardrails, and Learning Context.
 
 ---
 
 ## ✨ Features Implemented
+
+### Phase 4: Gemini AI Tutor, Progressive Hinting & AI Guardrails
+- **Official Google Gen AI SDK Integration (`@google/genai`):**
+  - Backend AI service (`server/src/services/gemini.service.js` & `server/src/config/gemini.js`).
+  - Model configured via `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
+  - Strict server-side API key containment — never exposed to client bundles or browser storage.
+  - Request timeouts (30s), limited retry for transient network errors, token usage telemetry.
+- **Three Progressive Hint Levels:**
+  - **Level 1 (Guided Thinking):** Diagnostic questions, pattern invariant prompts, identifying redundant work without revealing data structures.
+  - **Level 2 (Concept Direction):** Algorithmic paradigms (hash maps, sliding window, prefix sums) and space-time trade-off explanations.
+  - **Level 3 (Implementation Guidance):** Loop structure, pointer boundary updates, base cases, and edge case conditions without full executable solutions.
+  - Backend-enforced progression tracked in `tutor_session_state`.
+- **Two Teaching Modes:**
+  - **Socratic Mode:** Questions probing mental models and invariant discovery.
+  - **Direct-Concept Mode:** Clear, direct explanations of principles while respecting the current unlocked hint level.
+- **Layered Educational Guardrails (`server/src/services/guardrail.service.js`):**
+  - **Layer 1 (Input Validation):** Zod request validation, message/code bounds, prompt injection heuristic screening.
+  - **Layer 2 (Prompt Boundaries):** Trusted instructions separated from untrusted student input and code via clear delimiters.
+  - **Layer 3 (Output Validation):** Regex and heuristic detection preventing full function leakage, prompt disclosure, fabricated execution claims, and script/HTML injection.
+  - **Curated Fallbacks:** Automatic substitution of safe curated guidance if Gemini output violates guardrails or if API keys are unconfigured.
+- **Database Persistence & Session Scoping:**
+  - `tutor_interactions` (`database/migrations/009_tutor_interactions.sql`) records prompt version, model, guardrail status, tokens, latency.
+  - `tutor_session_state` stores unlocked level and total hint counts.
+  - `GET /api/tutor/sessions/:sessionId/history` restores previous hint dialogue across page refreshes.
+  - Idempotency with `requestId` to prevent double-charging or duplicate statistics.
+  - Atomic transaction increments `student_statistics.hints_used` and logs `user_activity`.
+- **Rate Limiting & Cost Controls:**
+  - 5 requests/minute per authenticated user via Express rate-limiting.
+  - 50 requests/day per authenticated user queried from PostgreSQL.
+- **Clean Production UI:**
+  - Modular `TutorPanel`, `HintLevelIndicator`, `TeachingModeSelector`, `TutorMessage`, `TutorInput`, and `TutorLoading`.
+  - Zero development-phase announcements or future promises in customer-facing UI.
+  - All ordinary comments removed from project-owned source code.
+  - 39 Vitest tests passing across authentication, catalog, sessions, and AI guardrails.
+  - 22-case AI evaluation benchmark in `evaluation/tutor_cases.json`.
 
 ### Phase 3: Coding Problem Catalog, Monaco Editor, and Practice Sessions
 - **PostgreSQL Problem Catalog (`problems` table):**

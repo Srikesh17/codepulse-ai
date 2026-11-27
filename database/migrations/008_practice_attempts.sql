@@ -1,5 +1,3 @@
--- Phase 3: Practice Attempts (manual snapshots)
--- Migration: 008_practice_attempts.sql
 
 CREATE TABLE IF NOT EXISTS practice_attempts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -22,7 +22,6 @@ const server = app.listen(PORT, async () => {
   console.log(`=================================================\n`);
 });
 
-// Graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM received. Closing HTTP server gracefully...');
   server.close(() => {

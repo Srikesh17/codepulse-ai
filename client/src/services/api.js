@@ -1,7 +1,3 @@
-/**
- * Base API Client for CodePulse AI
- * Uses native fetch with credentials: 'include' for HttpOnly cookies.
- */
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
@@ -31,7 +27,7 @@ export async function apiClient(endpoint, options = {}) {
       ...defaultHeaders,
       ...options.headers,
     },
-    credentials: 'include', // essential for transmitting HttpOnly authentication cookie
+    credentials: 'include', 
   };
 
   if (config.body && typeof config.body === 'object' && !(config.body instanceof FormData)) {
@@ -41,7 +37,6 @@ export async function apiClient(endpoint, options = {}) {
   try {
     const response = await fetch(url, config);
 
-    // Handle 204 No Content
     if (response.status === 204) {
       return null;
     }
@@ -51,10 +46,8 @@ export async function apiClient(endpoint, options = {}) {
     if (!response.ok) {
       const errorMessage = data?.error || data?.message || `Request failed with status ${response.status}`;
 
-      // On 401 on protected resources (not initial auth check or login/signup), notify session expiration
       if (response.status === 401) {
         localStorage.removeItem('codepulse_demo_mode');
-        // Only trigger session expiration for requests outside of /api/auth/
         if (!endpoint.includes('/api/auth/')) {
           localStorage.removeItem('codepulse_token');
           window.dispatchEvent(new CustomEvent('codepulse:session-expired'));
@@ -69,7 +62,6 @@ export async function apiClient(endpoint, options = {}) {
     if (err instanceof ApiError) {
       throw err;
     }
-    // Network errors, server offline, or CORS failure
     throw new ApiError(
       'Unable to connect to CodePulse backend server. Please check your network or backend status.',
       0

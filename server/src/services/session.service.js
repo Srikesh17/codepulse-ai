@@ -4,12 +4,7 @@ import { activityRepository } from '../repositories/activity.repository.js';
 import { statisticsRepository } from '../repositories/statistics.repository.js';
 
 export class SessionService {
-  /**
-   * Start or resume a practice session.
-   * Returns { session, problem, draft, isNew }
-   */
   async startOrResumeSession(userId, problemId) {
-    // 1. Validate problem exists
     const problem = await problemRepository.findById(problemId);
     if (!problem) {
       const err = new Error('Problem not found.');
@@ -18,11 +13,9 @@ export class SessionService {
       throw err;
     }
 
-    // 2. Look for an existing active/paused session
     const existing = await sessionRepository.findActiveSession(userId, problemId);
 
     if (existing) {
-      // Resume
       await sessionRepository.updateLastActive(existing.id);
       await activityRepository.logActivity(userId, 'practice_session_resumed', {
         slug: problem.slug,
@@ -41,10 +34,8 @@ export class SessionService {
       };
     }
 
-    // 3. Create new session
     const session = await sessionRepository.create(userId, problemId);
 
-    // 4. Seed initial draft with starter code
     const { draft } = await sessionRepository.upsertDraft(
       session.id,
       problem.starter_code,
@@ -69,12 +60,7 @@ export class SessionService {
     };
   }
 
-  /**
-   * Save (autosave) a code draft.
-   * Returns the updated draft or throws 409 on version conflict.
-   */
   async saveDraft(userId, sessionId, code, version, language = 'python') {
-    // Verify session belongs to user
     await this._assertSessionOwner(userId, sessionId);
 
     const result = await sessionRepository.upsertDraft(sessionId, code, version, language);
@@ -93,12 +79,7 @@ export class SessionService {
     return result.draft;
   }
 
-  /**
-   * Save a practice attempt snapshot.
-   * Increments total_attempts (never problems_solved).
-   */
   async createAttempt(userId, sessionId, code, attemptType, language = 'python') {
-    // Verify session belongs to user
     const session = await this._assertSessionOwner(userId, sessionId);
 
     const attempt = await sessionRepository.createAttempt(
@@ -108,7 +89,6 @@ export class SessionService {
       attemptType
     );
 
-    // Increment total_attempts only
     if (attemptType === 'manual_snapshot') {
       await statisticsRepository.incrementTotalAttempts(userId);
     }
@@ -121,29 +101,18 @@ export class SessionService {
     return attempt;
   }
 
-  /**
-   * Get a session (with ownership check).
-   */
   async getSession(userId, sessionId) {
     return this._assertSessionOwner(userId, sessionId);
   }
 
-  /**
-   * Get all sessions for a user.
-   */
   async getUserSessions(userId) {
     return sessionRepository.findByUserId(userId);
   }
 
-  /**
-   * Get attempts for a session (with ownership check).
-   */
   async getAttempts(userId, sessionId) {
     await this._assertSessionOwner(userId, sessionId);
     return sessionRepository.getAttempts(sessionId);
   }
-
-  // ─── Private ───────────────────────────────────────────────
 
   async _assertSessionOwner(userId, sessionId) {
     const session = await sessionRepository.findById(sessionId);

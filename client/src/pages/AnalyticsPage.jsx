@@ -44,7 +44,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-800">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -54,16 +54,13 @@ export default function AnalyticsPage() {
             Data insights on problem-solving autonomy and cognitive retention curves.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="emerald" size="md">Sample Data Preview</Badge>
-        </div>
       </div>
 
       <DemoNoticeBanner />
 
-      {/* Analytics Grid */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Weekly Activity */}
+        {}
         <Card className="p-5 bg-dark-900 border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -89,7 +86,7 @@ export default function AnalyticsPage() {
           </div>
         </Card>
 
-        {/* Problems by Difficulty */}
+        {}
         <Card className="p-5 bg-dark-900 border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -133,7 +130,7 @@ export default function AnalyticsPage() {
           </div>
         </Card>
 
-        {/* Hint Reliance Curve */}
+        {}
         <Card className="p-5 bg-dark-900 border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -168,7 +165,7 @@ export default function AnalyticsPage() {
           </p>
         </Card>
 
-        {/* Socratic vs Direct Method Comparison */}
+        {}
         <Card className="p-5 bg-dark-900 border-slate-800 space-y-4">
           <h3 className="text-sm font-bold text-white">Socratic vs Direct Concept Retention</h3>
           <div className="space-y-3 pt-2 text-xs">
