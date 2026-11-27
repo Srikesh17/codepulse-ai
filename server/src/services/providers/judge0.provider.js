@@ -11,7 +11,8 @@ export class Judge0Provider {
   }
 
   isConfigured() {
-    return Boolean(this.apiUrl && this.apiKey);
+    if (executionConfig.provider === 'local') return false;
+    return Boolean(this.apiUrl && this.apiKey && this.apiKey.trim() !== '');
   }
 
   getHeaders() {
