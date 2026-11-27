@@ -1,0 +1,54 @@
+[
+  {
+    "id": "RETENTION-01",
+    "name": "Initial Solve Schedules Day 1 Review",
+    "trigger": "First accepted submission to two-sum",
+    "expectedSchedule": {
+      "initialStage": 0,
+      "intervalDays": 1,
+      "status": "active"
+    }
+  },
+  {
+    "id": "RETENTION-02",
+    "name": "Independent Success Advances Stage",
+    "scenario": "Student completes Day 1 revision with Accepted verdict and 0 AI hints",
+    "inputOutcome": "independent_success",
+    "expectedNextStage": 1,
+    "expectedNextIntervalDays": 3,
+    "expectedScheduleStatus": "active"
+  },
+  {
+    "id": "RETENTION-03",
+    "name": "Assisted Success Reschedules Next Day at Same Stage",
+    "scenario": "Student completes Day 3 review with Accepted verdict after using Level 2 hint",
+    "inputOutcome": "assisted_success",
+    "expectedNextStage": 1,
+    "expectedNextIntervalDays": 1,
+    "expectedScheduleStatus": "active"
+  },
+  {
+    "id": "RETENTION-04",
+    "name": "Unsuccessful Review Reschedules Next Day",
+    "scenario": "Student finishes review session after failed submissions without Accepted verdict",
+    "inputOutcome": "unsuccessful",
+    "expectedNextStage": 1,
+    "expectedNextIntervalDays": 1
+  },
+  {
+    "id": "RETENTION-05",
+    "name": "Day 30 Independent Success Completes Cycle",
+    "scenario": "Student completes Stage 4 (Day 30) independently",
+    "inputOutcome": "independent_success",
+    "currentStage": 4,
+    "expectedScheduleStatus": "completed"
+  },
+  {
+    "id": "RETENTION-06",
+    "name": "Abandoned Review Excluded from Retention Denominator",
+    "scenario": "Student opens revision session but leaves without completing",
+    "inputOutcome": "abandoned",
+    "treatedAsDemonstratedForgetting": false,
+    "includedInSuccessRateDenominator": false
+  }
+]

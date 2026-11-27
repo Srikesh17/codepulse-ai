@@ -41,7 +41,21 @@ export async function apiClient(endpoint, options = {}) {
       return null;
     }
 
-    const data = await response.json().catch(() => null);
+    if (options.responseType === 'blob') {
+      const blob = await response.blob();
+      if (!response.ok) {
+        throw new ApiError(`Request failed with status ${response.status}`, response.status);
+      }
+      return { data: blob };
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    let data;
+    if (contentType.includes('text/csv')) {
+      data = await response.text();
+    } else {
+      data = await response.json().catch(() => null);
+    }
 
     if (!response.ok) {
       const errorMessage = data?.error || data?.message || `Request failed with status ${response.status}`;
@@ -68,3 +82,22 @@ export async function apiClient(endpoint, options = {}) {
     );
   }
 }
+
+export const api = {
+  get: async (endpoint, options = {}) => {
+    const ep = endpoint.startsWith('/api') ? endpoint : `/api${endpoint}`;
+    return apiClient(ep, { method: 'GET', ...options });
+  },
+  post: async (endpoint, body, options = {}) => {
+    const ep = endpoint.startsWith('/api') ? endpoint : `/api${endpoint}`;
+    return apiClient(ep, { method: 'POST', body, ...options });
+  },
+  put: async (endpoint, body, options = {}) => {
+    const ep = endpoint.startsWith('/api') ? endpoint : `/api${endpoint}`;
+    return apiClient(ep, { method: 'PUT', body, ...options });
+  },
+  delete: async (endpoint, options = {}) => {
+    const ep = endpoint.startsWith('/api') ? endpoint : `/api${endpoint}`;
+    return apiClient(ep, { method: 'DELETE', ...options });
+  },
+};

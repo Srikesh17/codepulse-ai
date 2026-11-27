@@ -12,6 +12,12 @@ import sessionRoutes from './routes/session.routes.js';
 import tutorRoutes from './routes/tutor.routes.js';
 import executionRoutes from './routes/execution.routes.js';
 import submissionRoutes from './routes/submission.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
+import revisionRoutes from './routes/revision.routes.js';
+import experimentRoutes from './routes/experiment.routes.js';
+import adminExperimentRoutes from './routes/adminExperiment.routes.js';
+import goalRoutes from './routes/goal.routes.js';
+import recommendationRoutes from './routes/recommendation.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
 export function createApp() {
@@ -88,6 +94,12 @@ export function createApp() {
   app.use('/api/tutor', tutorRoutes);
   app.use('/api/execution', executionRoutes);
   app.use('/api/submissions', submissionRoutes);
+  app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/revisions', revisionRoutes);
+  app.use('/api/experiments', experimentRoutes);
+  app.use('/api/admin', adminExperimentRoutes);
+  app.use('/api/goals', goalRoutes);
+  app.use('/api/recommendations', recommendationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

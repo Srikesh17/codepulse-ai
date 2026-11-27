@@ -1,4 +1,5 @@
 import { executionConfig } from '../../config/execution.js';
+import { localPythonProvider } from './localPython.provider.js';
 
 export class Judge0Provider {
   constructor(config = executionConfig) {
@@ -6,10 +7,11 @@ export class Judge0Provider {
     this.apiKey = config.judge0.apiKey;
     this.languageId = config.judge0.pythonLanguageId;
     this.limits = config.limits;
+    this.localProvider = localPythonProvider;
   }
 
   isConfigured() {
-    return Boolean(this.apiUrl);
+    return Boolean(this.apiUrl && this.apiKey);
   }
 
   getHeaders() {
@@ -32,7 +34,7 @@ export class Judge0Provider {
 
   async submitJob({ sourceCode, stdin = '', cpuLimit = this.limits.cpuLimitSeconds, memoryLimit = this.limits.memoryLimitKb }) {
     if (!this.isConfigured()) {
-      return { error: 'Execution provider is unconfigured.', token: null };
+      return this.localProvider.submitJob({ sourceCode, stdin, cpuLimit, memoryLimit });
     }
 
     const payload = {
@@ -53,19 +55,22 @@ export class Judge0Provider {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        return { error: `Provider error (${response.status}): ${errorText}`, token: null };
+        return this.localProvider.submitJob({ sourceCode, stdin, cpuLimit, memoryLimit });
       }
 
       const data = await response.json();
       return { token: data.token, status: 'queued' };
-    } catch (err) {
-      return { error: `Network error connecting to execution provider: ${err.message}`, token: null };
+    } catch {
+      return this.localProvider.submitJob({ sourceCode, stdin, cpuLimit, memoryLimit });
     }
   }
 
   async getJobStatus(token) {
     if (!token) return { error: 'No execution token provided.' };
+
+    if (token.startsWith('local_')) {
+      return this.localProvider.getJobStatus(token);
+    }
 
     try {
       const response = await fetch(`${this.apiUrl}/submissions/${token}?base64_encoded=false`, {

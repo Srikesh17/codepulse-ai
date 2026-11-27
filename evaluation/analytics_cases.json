@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ANALYTICS-01",
+    "name": "Zero Activity Student",
+    "scenario": "Newly registered student with zero submissions, zero practice time, zero hints",
+    "inputs": { "submissions": 0, "accepted": 0, "heartbeats": 0, "hints": 0 },
+    "expectedMetrics": {
+      "problemsSolved": 0,
+      "evaluatedSubmissions": 0,
+      "acceptanceRate": null,
+      "independentSolveRate": null,
+      "averageHintsPerSolvedProblem": null,
+      "activePracticeMinutes": 0,
+      "revisionSuccessRate": null
+    }
+  },
+  {
+    "id": "ANALYTICS-02",
+    "name": "Repeated Solves Same Problem",
+    "scenario": "Student submits accepted solution 5 times to the same problem",
+    "inputs": { "problemId": "prob-1", "acceptedSubmissions": 5 },
+    "expectedMetrics": {
+      "problemsSolved": 1,
+      "evaluatedSubmissions": 5,
+      "acceptanceRate": 100.0
+    }
+  },
+  {
+    "id": "ANALYTICS-03",
+    "name": "Independent Solve (Zero Hints Pre-Acceptance)",
+    "scenario": "Student solves problem on first attempt with 0 tutor hints requested prior to accepted verdict",
+    "inputs": { "hintsPriorToSolve": 0, "hintsAfterSolve": 2 },
+    "expectedMetrics": {
+      "independentSolveRate": 100.0,
+      "independentSolveSampleSize": 1
+    }
+  },
+  {
+    "id": "ANALYTICS-04",
+    "name": "Assisted Solve (Hints Prior to Acceptance)",
+    "scenario": "Student requested Level 1 and Level 2 hints before accepted submission",
+    "inputs": { "hintsPriorToSolve": 2 },
+    "expectedMetrics": {
+      "independentSolveRate": 0.0,
+      "independentSolveSampleSize": 1
+    }
+  },
+  {
+    "id": "ANALYTICS-05",
+    "name": "Failed Execution Infrastructure Excluded",
+    "scenario": "Network error or provider timeout during code execution",
+    "inputs": { "submissionStatus": "execution_error", "isInfrastructureFailure": true },
+    "expectedMetrics": {
+      "evaluatedSubmissions": 0,
+      "acceptanceRate": null
+    }
+  }
+]

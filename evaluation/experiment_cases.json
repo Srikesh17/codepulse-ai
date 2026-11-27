@@ -1,0 +1,46 @@
+[
+  {
+    "id": "EXPERIMENT-01",
+    "name": "Voluntary Consent Required",
+    "scenario": "User attempts to enroll without accepting explicit consent",
+    "input": { "consentAccepted": false },
+    "expectedResult": { "statusCode": 400, "enrolled": false }
+  },
+  {
+    "id": "EXPERIMENT-02",
+    "name": "Server-Side Persistent 50/50 Random Assignment",
+    "scenario": "User enrolls and receives persistent assignment to socratic or direct_concept",
+    "input": { "consentAccepted": true },
+    "expectedResult": {
+      "validVariants": ["socratic", "direct_concept"],
+      "persistentAcrossSessions": true
+    }
+  },
+  {
+    "id": "EXPERIMENT-03",
+    "name": "Client Cannot Override Assigned Mode",
+    "scenario": "Enrolled user in socratic variant attempts to request hint with mode direct_concept",
+    "expectedResult": { "enforcedMode": "socratic" }
+  },
+  {
+    "id": "EXPERIMENT-04",
+    "name": "Withdrawal Returns User to Free Mode Selection",
+    "scenario": "User explicitly withdraws from study",
+    "expectedResult": {
+      "withdrawn": true,
+      "allowFreeModeSelection": true,
+      "reEnrollmentBlocked": true
+    }
+  },
+  {
+    "id": "EXPERIMENT-05",
+    "name": "Statistical Insufficiency Handling",
+    "scenario": "Admin views results with 5 participants per variant",
+    "inputs": { "totalPerVariant": 5 },
+    "expectedResult": {
+      "hasSufficientData": false,
+      "winnerDeclared": false,
+      "statusNote": "Insufficient evidence to determine a better-performing teaching strategy"
+    }
+  }
+]

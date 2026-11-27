@@ -11,11 +11,43 @@ CodePulse AI is a modern full-stack web platform designed to eliminate passive p
 - **Frontend:** [Vercel](https://vercel.com)
 - **Backend:** [Render](https://render.com)
 - **Database:** [Supabase PostgreSQL](https://supabase.com)
-- **Current Milestone:** **Phase 5 of 7** — Sandboxed Code Execution, Automated Submission Evaluation, AI-Assisted Debugging, and Verified Student Progress.
+- **Current Milestone:** **Phase 6 of 7** — Learning Analytics, Event Telemetry, Spaced Revision, Retention Measurement, and Controlled A/B Experimentation.
 
 ---
 
 ## ✨ Features Implemented
+
+### Phase 6: Learning Analytics, Spaced Revision & Controlled A/B Testing
+- **Centralized Event Telemetry & Learning Analytics:**
+  - Event telemetry table (`learning_events`) with idempotent keys and audit metadata.
+  - Active practice duration estimated via bounded 30-second editor heartbeats (`active_practice_heartbeats`).
+  - Core metrics: Unique Problems Solved, Submission Accuracy Rate, Independent Solve Rate (zero hints prior to acceptance), Hint Dependency, Practice Duration, Topic Performance, Streaks.
+  - Comprehensive Recharts analytics dashboard (`/analytics`) with daily practice trends, hint distribution, date filtering (`7d`, `30d`, `90d`, `all`).
+- **Spaced Revision Engine & Retention Center:**
+  - Multi-stage spaced repetition schedule (`revision_schedules`: Day 1, 3, 7, 14, 30).
+  - Automatic schedule creation on first verified `Accepted` problem solve.
+  - Independent vs assisted vs unsuccessful vs abandoned outcome tracking (`revision_attempts`).
+  - Dedicated Revision Center (`/revision`) with due, upcoming, and historical review tracking.
+- **Controlled A/B Experimentation:**
+  - Server-side persistent 50/50 random assignment comparing Socratic diagnostic questioning vs Direct-Concept instruction.
+  - Explicit voluntary consent flow and withdrawal support.
+  - Primary metric: Day 7 Independent Revision Success Rate.
+  - Statistical analysis engine with 95% Wilson confidence intervals, two-proportion comparisons, and data-sufficiency guardrails ($N \ge 30$).
+  - Admin Experiment Dashboard (`/admin/experiments`).
+- **Five Minor Enhancements:**
+  - **Daily Learning Goals:** Configurable problem, time, and revision targets with real-time completion tracking.
+  - **Topic Mastery Heatmap:** Transparent multi-factor performance scoring (40% independent solve, 30% completion, 30% accuracy).
+  - **Personalized Recommendations:** Rule-based recommendation engine prioritizing due reviews, recent failure topics, and next progression.
+  - **Weekly Learning Report:** 7-day retrospective comparing with prior week.
+  - **Analytics Export:** Student-level learning summary exports in JSON and sanitized CSV (with spreadsheet formula injection protection).
+- **Workspace UI Upgrades (LeetCode Environment):**
+  - Collapsible sidebar toggle (`PanelLeftClose` / `PanelLeftOpen`) next to logo for expanded coding area.
+  - 2-panel LeetCode workspace layout (Left: Description/Submissions, Right: Editor + Testcases/Results console).
+  - Multi-language dropdown toolbar (Python 3, C, C++, Java, JavaScript).
+  - Collapsible Gemini Socratic Coach drawer on top of code editor.
+  - Bottom console with `Testcase` (Case 1, 2, 3 + Custom) and `Test Result` tabs.
+  - Run button on bottom left, Submit button on bottom right.
+  - Local Python execution provider fallback ensuring reliable offline execution.
 
 ### Phase 5: Sandboxed Code Execution & Automated Evaluation
 - **Judge0-Compatible Sandboxed Execution:**

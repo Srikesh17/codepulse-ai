@@ -80,7 +80,6 @@ export function useCodeDraft(sessionId, initialCode, isDemo = false) {
         flushSave();
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadDraft = useCallback((draftCode, draftVersion) => {
