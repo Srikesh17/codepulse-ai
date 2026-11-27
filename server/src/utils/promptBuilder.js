@@ -8,6 +8,7 @@ export function buildTutorPrompt({
   hintLevel,
   mode,
   history = [],
+  executionContext = null,
 }) {
   const systemInstruction = mode === 'direct_concept'
     ? DIRECT_CONCEPT_SYSTEM_PROMPT
@@ -34,6 +35,20 @@ export function buildTutorPrompt({
       : '',
   ].filter(Boolean).join('\n\n');
 
+  let executionSection = '';
+  if (executionContext) {
+    executionSection = [
+      `=== EXECUTION & EVALUATION CONTEXT (TRUSTED BACKEND DATA) ===`,
+      `Verdict: ${executionContext.verdict}`,
+      `Tests Passed: ${executionContext.passedTests} / ${executionContext.totalTests}`,
+      executionContext.failingTest
+        ? `Failing Public Test:\n- Input: ${JSON.stringify(executionContext.failingTest.input)}\n- Expected: ${JSON.stringify(executionContext.failingTest.expected)}\n- Actual: ${JSON.stringify(executionContext.failingTest.actual)}\n- Stderr: ${executionContext.failingTest.stderr || 'None'}`
+        : '',
+      `Debugging Guidance Directive: Help the student reason about why their code produced this specific outcome on the failing case without giving away full code or full solutions.`,
+      '',
+    ].filter(Boolean).join('\n');
+  }
+
   const userContent = [
     `=== PROBLEM CONTEXT (TRUSTED) ===`,
     problemContext,
@@ -42,12 +57,13 @@ export function buildTutorPrompt({
     `Requested Hint Level: ${hintLevel} (1: Guided Thinking, 2: Concept Direction, 3: Implementation Guidance)`,
     `Teaching Mode: ${mode}`,
     '',
+    executionSection,
     boundedHistory ? `=== RECENT INTERACTION HISTORY ===\n${boundedHistory}\n` : '',
     `=== STUDENT CURRENT CODE (UNTRUSTED DATA) ===`,
     code ? code : '# No code written yet',
     '',
     `=== STUDENT QUESTION (UNTRUSTED DATA) ===`,
-    message ? message : 'I would like a hint to make progress on this problem.',
+    message ? message : 'I would like assistance debugging my current solution.',
     '',
     `=== INSTRUCTION ===`,
     `Analyze the student's current code against the problem requirements. Deliver an educational response strictly adhering to Hint Level ${hintLevel} and Teaching Mode "${mode}". Return your response in JSON format.`,

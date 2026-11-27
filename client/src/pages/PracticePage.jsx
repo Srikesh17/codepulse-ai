@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import {
@@ -6,6 +6,8 @@ import {
   ChevronRight,
   AlertTriangle,
   Loader2,
+  CheckCircle2,
+  Save,
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
@@ -14,7 +16,10 @@ import { problemApi } from '../services/problemApi';
 import { sessionApi } from '../services/sessionApi';
 import { useCodeDraft } from '../hooks/useCodeDraft';
 import { useTutor } from '../hooks/useTutor';
+import { useExecution } from '../hooks/useExecution';
+import { useSubmission } from '../hooks/useSubmission';
 import TutorPanel from '../components/tutor/TutorPanel';
+import ExecutionPanel from '../components/execution/ExecutionPanel';
 import { features } from '../config/features';
 import { SAMPLE_PROBLEMS } from '../data/problems';
 
@@ -66,9 +71,9 @@ export default function PracticePage() {
   const [problemLoading, setProblemLoading] = useState(true);
   const [sessionId, setSessionId] = useState(null);
   const [sessionLoading, setSessionLoading] = useState(false);
-  const [selectedTestCase, setSelectedTestCase] = useState(0);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [tickSecond, setTickSecond] = useState(0);
+  const [solvedStatus, setSolvedStatus] = useState(null);
 
   const {
     code,
@@ -88,6 +93,9 @@ export default function PracticePage() {
     initialProblem: problem,
   });
 
+  const execution = useExecution(sessionId);
+  const submission = useSubmission(sessionId);
+
   useEffect(() => {
     const id = setInterval(() => setTickSecond((t) => t + 1), 5000);
     return () => clearInterval(id);
@@ -97,6 +105,7 @@ export default function PracticePage() {
     let cancelled = false;
     setProblemLoading(true);
     setSessionId(null);
+    setSolvedStatus(null);
 
     async function load() {
       if (isDemo) {
@@ -172,10 +181,59 @@ export default function PracticePage() {
     return () => { cancelled = true; };
   }, [problem, isDemo, sessionId, slugOrId, loadDraft]);
 
+  useEffect(() => {
+    if (submission.submitResult?.verdict === 'Accepted') {
+      setSolvedStatus('solved');
+    }
+  }, [submission.submitResult]);
+
   const handleResetCode = () => {
     setShowResetConfirm(false);
     resetCode();
   };
+
+  const handleKeyDown = useCallback((e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!execution.running && !submission.submitting && sessionId && !isDemo) {
+        execution.runCode(code);
+      }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Enter') {
+      e.preventDefault();
+      if (!execution.running && !submission.submitting && sessionId && !isDemo) {
+        submission.submitCode(code);
+      }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+    }
+  }, [code, sessionId, isDemo, execution, submission]);
+
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
+
+  const handleDebugHelp = useCallback(() => {
+    const result = submission.submitResult || execution.runResult;
+    if (!result || !tutor.requestHint) return;
+
+    const failingPublic = Array.isArray(result.results || result.publicResults)
+      ? (result.results || result.publicResults).find((r) => !r.passed && r.visibility === 'public')
+      : null;
+
+    const debugMsg = failingPublic
+      ? `My code got "${result.verdict}" on test case with input ${JSON.stringify(failingPublic.input?.args || failingPublic.input)}. Expected ${JSON.stringify(failingPublic.expected)} but got ${JSON.stringify(failingPublic.actual)}. What am I doing wrong?`
+      : `My code got "${result.verdict}" with ${result.passedTests}/${result.totalTests} tests passing. Can you help me understand why?`;
+
+    tutor.requestHint({
+      message: debugMsg,
+      hintLevel: 1,
+      executionId: execution.runResult?.executionId,
+      submissionId: submission.submitResult?.id,
+    });
+  }, [execution.runResult, submission.submitResult, tutor]);
 
   if (problemLoading) {
     return (
@@ -201,7 +259,7 @@ export default function PracticePage() {
   const saveLabel = formatSaveStatus(saveStatus, lastSavedAt);
 
   return (
-    <div className="space-y-4 max-w-[1600px] mx-auto h-[calc(100vh-5rem)] flex flex-col">
+    <div className="space-y-4 max-w-[1800px] mx-auto h-[calc(100vh-5rem)] flex flex-col">
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-dark-900 border border-slate-700 rounded-2xl p-6 max-w-sm w-full mx-4 space-y-4 shadow-2xl">
@@ -228,6 +286,12 @@ export default function PracticePage() {
             <Badge variant={difficultyVariant(problem.difficulty)} size="sm">
               {problem.difficulty.charAt(0).toUpperCase() + problem.difficulty.slice(1)}
             </Badge>
+            {solvedStatus === 'solved' && (
+              <span className="flex items-center gap-1 text-xs text-emerald-400 font-medium">
+                <CheckCircle2 className="w-4 h-4" />
+                Solved
+              </span>
+            )}
             {problem.topics.map((t) => (
               <span key={t} className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">{t}</span>
             ))}
@@ -237,7 +301,7 @@ export default function PracticePage() {
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-lg bg-dark-900 border border-slate-800 text-xs text-slate-300 font-mono flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>Python 3.10</span>
+            <span>Python 3</span>
           </div>
 
           <Button
@@ -248,15 +312,6 @@ export default function PracticePage() {
           >
             Reset
           </Button>
-
-          {features.codeExecution && (
-            <Button
-              variant="secondary"
-              size="sm"
-            >
-              Run Code
-            </Button>
-          )}
         </div>
       </div>
 
@@ -270,7 +325,7 @@ export default function PracticePage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
-        <div className="lg:col-span-4 bg-dark-900 rounded-xl border border-slate-800 flex flex-col overflow-hidden">
+        <div className="lg:col-span-3 bg-dark-900 rounded-xl border border-slate-800 flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-800 bg-dark-950/60 font-semibold text-xs text-slate-300 uppercase tracking-wider flex items-center justify-between">
             <span>Description</span>
             {problem.topics[0] && (
@@ -307,34 +362,10 @@ export default function PracticePage() {
                 </ul>
               </div>
             )}
-
-            {problem.examples.length > 0 && (
-              <div className="pt-4 border-t border-slate-800">
-                <h4 className="font-bold text-white text-xs uppercase tracking-wide mb-2">Sample Cases:</h4>
-                <div className="flex gap-2 mb-2 flex-wrap">
-                  {problem.examples.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setSelectedTestCase(idx)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono transition-colors ${
-                        selectedTestCase === idx
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-dark-950 text-slate-400 border border-slate-800'
-                      }`}
-                    >
-                      Case {idx + 1}
-                    </button>
-                  ))}
-                </div>
-                <div className="p-2.5 rounded bg-dark-950 border border-slate-800 font-mono text-[11px] text-slate-400">
-                  {problem.examples[selectedTestCase]?.input}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-dark-900 rounded-xl border border-slate-800 flex flex-col overflow-hidden">
+        <div className="lg:col-span-4 bg-dark-900 rounded-xl border border-slate-800 flex flex-col overflow-hidden">
           <div className="px-4 py-2.5 border-b border-slate-800 bg-dark-950/60 flex items-center justify-between text-xs text-slate-400">
             <span className="font-mono text-emerald-400 font-medium">solution.py</span>
             <div className="flex items-center gap-2">
@@ -376,7 +407,26 @@ export default function PracticePage() {
           </div>
         </div>
 
-        <TutorPanel tutor={tutor} />
+        <div className="lg:col-span-5 grid grid-rows-2 gap-4 min-h-0">
+          <ExecutionPanel
+            running={execution.running}
+            runResult={execution.runResult}
+            runError={execution.runError}
+            submitting={submission.submitting}
+            submitResult={submission.submitResult}
+            submitError={submission.submitError}
+            submissions={submission.submissions}
+            loadingHistory={submission.loadingHistory}
+            onRun={execution.runCode}
+            onSubmit={submission.submitCode}
+            onRunCustom={execution.runCustom}
+            onDebugHelp={handleDebugHelp}
+            currentCode={code}
+            functionName={problem.functionName}
+            isDemo={isDemo}
+          />
+          <TutorPanel tutor={tutor} />
+        </div>
       </div>
     </div>
   );

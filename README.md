@@ -11,11 +11,37 @@ CodePulse AI is a modern full-stack web platform designed to eliminate passive p
 - **Frontend:** [Vercel](https://vercel.com)
 - **Backend:** [Render](https://render.com)
 - **Database:** [Supabase PostgreSQL](https://supabase.com)
-- **Current Milestone:** **Phase 4 of 7** — Gemini AI Tutor, Progressive Hinting, AI Guardrails, and Learning Context.
+- **Current Milestone:** **Phase 5 of 7** — Sandboxed Code Execution, Automated Submission Evaluation, AI-Assisted Debugging, and Verified Student Progress.
 
 ---
 
 ## ✨ Features Implemented
+
+### Phase 5: Sandboxed Code Execution & Automated Evaluation
+- **Judge0-Compatible Sandboxed Execution:**
+  - Python 3 code execution isolated outside Express runtime (`server/src/services/providers/judge0.provider.js`).
+  - Strict CPU (5.0s) and memory (128 MB) limits with time/memory profiling.
+  - Python test harness with base64 arg serialization, `TreeNode` parsing, and structured boundary markers.
+- **Automated Submission Evaluation:**
+  - Database schema (`database/migrations/010_code_execution_and_submissions.sql`) for test cases, execution jobs, submissions, and progress.
+  - 104 seeded test cases across 13 problems (minimum 3 public and 5 hidden per problem).
+  - Multiple output comparators: `exact`, `pair_sum`, `three_sum`, `unordered_array`, `float_tolerance`, `tree`.
+- **Information Leakage Prevention:**
+  - Hidden test inputs, expected outputs, and actual values are strictly withheld from client responses and tutor prompts.
+- **AI-Assisted Debugging:**
+  - Practice workspace "Ask AI Tutor to Explain this Error" button links execution results to the Socratic Gemini tutor.
+  - Socratic tutor receives execution verdict and failing public test context without leaking complete answers.
+- **Verified Student Progress & Completion Tracking:**
+  - `student_problem_progress` tracks `attempted` and `solved` status.
+  - `problems_solved` increments strictly upon first verified `Accepted` submission.
+  - Catalog UI reflects verified problem completion with checkmarks and status filters (All / Solved / Attempted / Not Attempted).
+- **Execution & Workspace UI:**
+  - Tabbed `ExecutionPanel` (Results, Submissions History, Custom Test Runner).
+  - Verdict badge with standard competitive programming color coding and status icons.
+  - Keyboard shortcuts: `Ctrl+Enter` (Run Public Tests), `Ctrl+Shift+Enter` (Submit Solution), `Ctrl+S` (Save Draft).
+- **Automated Verification:**
+  - 63 Vitest tests passing across Auth, Problems, Sessions, AI Tutor, and Code Execution.
+  - 21-case code execution evaluation dataset in `evaluation/code_execution_cases.json`.
 
 ### Phase 4: Gemini AI Tutor, Progressive Hinting & AI Guardrails
 - **Official Google Gen AI SDK Integration (`@google/genai`):**

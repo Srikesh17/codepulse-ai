@@ -8,7 +8,10 @@ export function notFoundHandler(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
-  const statusCode = err.status || err.statusCode || 500;
+  let statusCode = err.status || err.statusCode || 500;
+  if (err.name === 'ZodError') {
+    statusCode = 400;
+  }
   
   console.error(`[ERROR ${statusCode}] ${req.method} ${req.originalUrl}:`, {
     message: err.message,

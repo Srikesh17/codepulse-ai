@@ -31,7 +31,11 @@
          ├── code_drafts (Session ID, Code, Monotonic Version, Language)
          ├── practice_attempts (Session ID, Snapshot, Type, Evaluation Status)
          ├── tutor_interactions (Session ID, Request ID, Mode, Level, Response, Tokens)
-         └── tutor_session_state (Session ID, Highest Unlocked Level, Total Hints)
+         ├── tutor_session_state (Session ID, Highest Unlocked Level, Total Hints)
+         ├── problem_test_cases (Problem ID, Input, Expected Output, Visibility, Comparator)
+         ├── execution_jobs (Session ID, User ID, Job Type, Code, Status, Verdict, Results)
+         ├── submissions (Session ID, User ID, Problem ID, Code, Verdict, Public Results)
+         └── student_problem_progress (User ID, Problem ID, Status, Solved Count)
 ```
 
 ### 2. Gemini AI Socratic Tutor & Guardrail Pipeline (Phase 4)
@@ -84,3 +88,30 @@
 3. **Logout:**
    - Client triggers `POST /api/auth/logout`.
    - Server clears the cookie with matching attributes and logs the activity event.
+
+### 4. Sandboxed Code Execution & Evaluation Pipeline (Phase 5)
+
+1. **Sandboxed Isolation via Judge0:**
+   - Student Python code is strictly executed outside the Express server inside an isolated Judge0 container sandbox.
+   - Resource limits: 5.0s CPU time limit, 128 MB memory limit, process boundaries.
+   - Robust Python harness (`buildPythonHarness`) encapsulates execution, decodes base64-serialized inputs, reconstructs data structures (including LeetCode `TreeNode`), runs candidate solution, and returns structured JSON marked with unforgeable boundary tokens (`__RESULT_START__` / `__RESULT_END__`).
+
+2. **Automated Submission Evaluation & Test Case Seeding:**
+   - `problem_test_cases` table (`database/migrations/010_code_execution_and_submissions.sql`) stores public and hidden test cases.
+   - Seeded with 13 algorithmic problems × 8 test cases each (3+ public, 5+ hidden) totaling 104 comprehensive test cases (`database/seed_test_cases.js`).
+   - Domain-specific comparators (`outputComparator.js`): `exact`, `pair_sum` (verifying target sum invariants), `three_sum` (ordering-insensitive triplet comparison), `unordered_array`, `float_tolerance` (1e-6), and `tree` structures.
+
+3. **Information Leakage Prevention (Hidden Test Shielding):**
+   - Hidden test case inputs, expected outputs, actual outputs, and console outputs are never transmitted to client HTTP responses, logged to client bundles, or fed into AI tutor prompts.
+   - Only overall verdict, runtime, memory, and aggregate pass/fail counts are returned for hidden tests.
+
+4. **AI-Assisted Debugging Integration:**
+   - When a test case fails, the student can click "Ask AI Tutor to Explain this Error".
+   - The failing test details (for public cases) or error message/verdict (for hidden cases) are injected into the Gemini AI tutor context (`executionContext`).
+   - The tutor provides targeted Socratic questions diagnosing the edge case or algorithmic flaw without leaking the complete code solution.
+
+5. **Verified Student Progress Tracking:**
+   - `student_problem_progress` records `unattempted`, `attempted`, or `solved`.
+   - `problems_solved` in `student_statistics` only increments on the first genuine `Accepted` submission.
+   - Subsequent failed submissions or runs never downgrade a problem's `solved` status.
+   - Double-counting and race conditions are prevented with idempotent request tokens (`requestId`).

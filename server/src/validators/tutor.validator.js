@@ -7,6 +7,8 @@ export const askHintSchema = z.object({
   hintLevel: z.number().int().min(1).max(3).default(1),
   mode: z.enum(['socratic', 'direct_concept']).default('socratic'),
   requestId: z.string().min(1, 'Request ID is required').max(100),
+  executionId: z.string().uuid().optional(),
+  submissionId: z.string().uuid().optional(),
 });
 
 export const geminiResponseSchema = z.object({

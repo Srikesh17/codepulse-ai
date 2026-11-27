@@ -3,12 +3,14 @@ import { sessionRepository } from '../repositories/session.repository.js';
 import { problemRepository } from '../repositories/problem.repository.js';
 import { activityRepository } from '../repositories/activity.repository.js';
 import { statisticsRepository } from '../repositories/statistics.repository.js';
+import { executionRepository } from '../repositories/execution.repository.js';
+import { submissionRepository } from '../repositories/submission.repository.js';
 import { geminiService } from './gemini.service.js';
 import { guardrailService } from './guardrail.service.js';
 import { buildTutorPrompt } from '../utils/promptBuilder.js';
 
 export class TutorService {
-  async requestHint({ userId, sessionId, message = '', code = '', hintLevel = 1, mode = 'socratic', requestId }) {
+  async requestHint({ userId, sessionId, message = '', code = '', hintLevel = 1, mode = 'socratic', requestId, executionId, submissionId }) {
     const session = await sessionRepository.findById(sessionId);
     if (!session) {
       const err = new Error('Practice session not found.');
@@ -77,6 +79,52 @@ export class TutorService {
       throw err;
     }
 
+    let executionContext = null;
+    if (executionId) {
+      const job = await executionRepository.getJobById(executionId);
+      if (job && job.userId === userId && job.sessionId === sessionId) {
+        const failing = Array.isArray(job.results)
+          ? job.results.find((r) => !r.passed && r.visibility === 'public')
+          : null;
+        executionContext = {
+          verdict: job.verdict,
+          passedTests: job.passedTests,
+          totalTests: job.totalTests,
+          failingTest: failing
+            ? {
+                input: failing.input,
+                expected: failing.expected,
+                actual: failing.actual,
+                stderr: failing.stderr,
+              }
+            : null,
+        };
+      }
+    } else if (submissionId) {
+      const sub = await submissionRepository.getSubmissionById(submissionId);
+      if (sub && sub.userId === userId && sub.sessionId === sessionId) {
+        const publicList = typeof sub.publicResults === 'string'
+          ? JSON.parse(sub.publicResults)
+          : sub.publicResults;
+        const failing = Array.isArray(publicList)
+          ? publicList.find((r) => !r.passed && r.visibility === 'public')
+          : null;
+        executionContext = {
+          verdict: sub.verdict,
+          passedTests: sub.passedTests,
+          totalTests: sub.totalTests,
+          failingTest: failing
+            ? {
+                input: failing.input,
+                expected: failing.expected,
+                actual: failing.actual,
+                stderr: failing.stderr,
+              }
+            : null,
+        };
+      }
+    }
+
     const recentHistory = await tutorRepository.getHistoryBySessionId(sessionId, 6);
 
     const { systemInstruction, userContent } = buildTutorPrompt({
@@ -86,6 +134,7 @@ export class TutorService {
       hintLevel,
       mode,
       history: recentHistory,
+      executionContext,
     });
 
     let tutorPayload = null;
@@ -131,40 +180,34 @@ export class TutorService {
       response: tutorPayload,
       responseSource,
       modelName,
-      promptVersion: '1.0',
-      guardrailStatus,
       inputTokens,
       outputTokens,
       latencyMs,
+      guardrailStatus,
     });
 
-    let nextHighest = highestUnlocked;
-    if (hintLevel === highestUnlocked && highestUnlocked < 3) {
-      nextHighest = highestUnlocked + 1;
-    }
-
+    const nextLevel = Math.min(3, Math.max(highestUnlocked, hintLevel + 1));
     const updatedState = await tutorRepository.upsertSessionState(
       sessionId,
-      nextHighest,
-      (sessionState.total_hints || 0) + 1
+      nextLevel,
+      (sessionState.hints_requested_count || 0) + 1
     );
 
     await statisticsRepository.incrementHintsUsed(userId);
 
-    await activityRepository.logActivity(userId, 'tutor_hint_requested', {
-      problemSlug: problem.slug,
+    await activityRepository.logActivity(userId, 'hint_requested', {
+      problemId: session.problem_id,
       hintLevel,
       mode,
       source: responseSource,
-      interactionId: saved.id,
     });
 
     return {
       id: saved.id,
-      mode: saved.mode,
-      hintLevel: saved.hint_level,
+      mode,
+      hintLevel,
       hint: tutorPayload.hint,
-      guidingQuestion: tutorPayload.guidingQuestion,
+      guidingQuestion: tutorPayload.guidingQuestion || null,
       concepts: tutorPayload.concepts || [],
       nextAction: tutorPayload.nextAction,
       suspectedIssue: tutorPayload.suspectedIssue || null,
@@ -174,7 +217,9 @@ export class TutorService {
     };
   }
 
-  async getSessionHistory({ userId, sessionId }) {
+  async getSessionHistory(sessionIdOrOpts, possibleUserId) {
+    const sessionId = typeof sessionIdOrOpts === 'object' ? sessionIdOrOpts.sessionId : sessionIdOrOpts;
+    const userId = typeof sessionIdOrOpts === 'object' ? sessionIdOrOpts.userId : possibleUserId;
     const session = await sessionRepository.findById(sessionId);
     if (!session) {
       const err = new Error('Practice session not found.');
@@ -190,33 +235,34 @@ export class TutorService {
       throw err;
     }
 
-    const [interactions, state] = await Promise.all([
-      tutorRepository.getHistoryBySessionId(sessionId, 50),
-      tutorRepository.findSessionState(sessionId),
-    ]);
+    const interactions = await tutorRepository.getHistoryBySessionId(sessionId, 50);
+    const state = await tutorRepository.findSessionState(sessionId);
 
-    const formatted = interactions.map((i) => {
-      const parsedResp = typeof i.response === 'string' ? JSON.parse(i.response) : i.response;
+    const mapped = interactions.map((item) => {
+      const resp = typeof item.response === 'string'
+        ? JSON.parse(item.response)
+        : item.response;
       return {
-        id: i.id,
-        mode: i.mode,
-        hintLevel: i.hint_level,
-        studentMessage: i.student_message,
-        hint: parsedResp.hint,
-        guidingQuestion: parsedResp.guidingQuestion,
-        concepts: parsedResp.concepts || [],
-        nextAction: parsedResp.nextAction,
-        suspectedIssue: parsedResp.suspectedIssue,
-        source: i.response_source,
-        createdAt: i.created_at,
+        id: item.id,
+        hintLevel: item.hint_level,
+        mode: item.mode,
+        studentMessage: item.student_message,
+        hint: resp?.hint,
+        guidingQuestion: resp?.guidingQuestion,
+        concepts: resp?.concepts || [],
+        nextAction: resp?.nextAction,
+        suspectedIssue: resp?.suspectedIssue || null,
+        source: item.response_source,
+        createdAt: item.created_at,
       };
     });
 
     return {
       sessionId,
       highestUnlockedLevel: state?.highest_unlocked_level || 1,
-      totalHints: state?.total_hints || formatted.length,
-      history: formatted,
+      totalHintsUsed: state?.hints_requested_count || 0,
+      history: mapped,
+      interactions: mapped,
     };
   }
 }

@@ -15,4 +15,8 @@ export const problemApi = {
   async getProblem(slug) {
     return apiClient(`/api/problems/${encodeURIComponent(slug)}`);
   },
+
+  async getProgress() {
+    return apiClient('/api/problems/progress/all');
+  },
 };

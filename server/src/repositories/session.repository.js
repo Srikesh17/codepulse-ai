@@ -121,6 +121,13 @@ export class SessionRepository {
     return res.rows[0];
   }
 
+  async updateStatus(sessionId, status) {
+    await query(
+      `UPDATE practice_sessions SET status = $2 WHERE id = $1`,
+      [sessionId, status]
+    );
+  }
+
   async getAttempts(sessionId) {
     const res = await query(
       `SELECT id, session_id, language, attempt_type, evaluation_status, created_at

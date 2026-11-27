@@ -10,6 +10,8 @@ import dashboardRoutes from './routes/dashboard.routes.js';
 import problemRoutes from './routes/problem.routes.js';
 import sessionRoutes from './routes/session.routes.js';
 import tutorRoutes from './routes/tutor.routes.js';
+import executionRoutes from './routes/execution.routes.js';
+import submissionRoutes from './routes/submission.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
 export function createApp() {
@@ -84,6 +86,8 @@ export function createApp() {
   app.use('/api/problems', problemRoutes);
   app.use('/api/sessions', sessionRoutes);
   app.use('/api/tutor', tutorRoutes);
+  app.use('/api/execution', executionRoutes);
+  app.use('/api/submissions', submissionRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

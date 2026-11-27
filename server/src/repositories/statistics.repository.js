@@ -31,10 +31,11 @@ export class StatisticsRepository {
 
   async incrementTotalAttempts(userId) {
     const res = await query(
-      `INSERT INTO student_statistics (user_id, total_attempts)
-       VALUES ($1, 1)
+      `INSERT INTO student_statistics (user_id, total_attempts, last_practice_date)
+       VALUES ($1, 1, CURRENT_DATE)
        ON CONFLICT (user_id)
        DO UPDATE SET total_attempts = student_statistics.total_attempts + 1,
+                     last_practice_date = CURRENT_DATE,
                      updated_at = NOW()
        RETURNING user_id, problems_solved, total_attempts, hints_used, current_streak`,
       [userId]
@@ -48,6 +49,25 @@ export class StatisticsRepository {
        VALUES ($1, 1)
        ON CONFLICT (user_id)
        DO UPDATE SET hints_used = student_statistics.hints_used + 1,
+                     updated_at = NOW()
+       RETURNING user_id, problems_solved, total_attempts, hints_used, current_streak`,
+      [userId]
+    );
+    return res.rows[0];
+  }
+
+  async incrementProblemsSolved(userId) {
+    const res = await query(
+      `INSERT INTO student_statistics (user_id, problems_solved, last_practice_date)
+       VALUES ($1, 1, CURRENT_DATE)
+       ON CONFLICT (user_id)
+       DO UPDATE SET problems_solved = student_statistics.problems_solved + 1,
+                     last_practice_date = CURRENT_DATE,
+                     current_streak = CASE
+                       WHEN student_statistics.last_practice_date = CURRENT_DATE - 1 THEN student_statistics.current_streak + 1
+                       WHEN student_statistics.last_practice_date = CURRENT_DATE THEN student_statistics.current_streak
+                       ELSE 1
+                     END,
                      updated_at = NOW()
        RETURNING user_id, problems_solved, total_attempts, hints_used, current_streak`,
       [userId]

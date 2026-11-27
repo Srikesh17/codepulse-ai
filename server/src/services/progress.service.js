@@ -1,0 +1,50 @@
+import { progressRepository } from '../repositories/progress.repository.js';
+import { statisticsRepository } from '../repositories/statistics.repository.js';
+import { activityRepository } from '../repositories/activity.repository.js';
+import { sessionRepository } from '../repositories/session.repository.js';
+
+export class ProgressService {
+  constructor(
+    progRepo = progressRepository,
+    statsRepo = statisticsRepository,
+    actRepo = activityRepository,
+    sessRepo = sessionRepository
+  ) {
+    this.progressRepository = progRepo;
+    this.statisticsRepository = statsRepo;
+    this.activityRepository = actRepo;
+    this.sessionRepository = sessRepo;
+  }
+
+  async recordAccepted({ userId, problemId, sessionId }) {
+    const { progress, isFirstSolve } = await this.progressRepository.recordAccepted(userId, problemId);
+
+    if (isFirstSolve) {
+      await this.statisticsRepository.incrementProblemsSolved(userId);
+      await this.activityRepository.logActivity(userId, 'problem_solved', { problemId });
+      if (sessionId) {
+        await this.sessionRepository.updateStatus(sessionId, 'completed');
+      }
+    }
+
+    await this.statisticsRepository.incrementTotalAttempts(userId);
+
+    return { progress, isFirstSolve };
+  }
+
+  async recordAttempt({ userId, problemId }) {
+    const progress = await this.progressRepository.recordAttempt(userId, problemId);
+    await this.statisticsRepository.incrementTotalAttempts(userId);
+    return progress;
+  }
+
+  async getProgress(userId, problemId) {
+    return this.progressRepository.getUserProblemProgress(userId, problemId);
+  }
+
+  async getAllProgress(userId) {
+    return this.progressRepository.getUserAllProgress(userId);
+  }
+}
+
+export const progressService = new ProgressService();

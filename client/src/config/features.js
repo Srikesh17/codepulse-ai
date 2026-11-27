@@ -1,5 +1,5 @@
 export const features = {
-  codeExecution: false,
-  submissions: false,
+  codeExecution: true,
+  submissions: true,
   aiTutor: true,
 };
